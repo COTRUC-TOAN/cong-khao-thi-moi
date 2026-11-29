@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v350] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v351] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1063,6 +1063,11 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                     <option value="chauttm">7. Trần Thị Minh Châu (Tổ Toán)</option>
                     <option value="hanhvv">8. Vũ Văn Hanh (Tổ GDQP)</option>
                     <option value="lypt">9. Phạm Thùy Ly (Tổ Hóa)</option>
+                    <option value="hangptt">10. Phạm Thị Thúy Hằng (Tổ Sinh)</option>
+                    <option value="thaoptx">11. Phan Thị Xuân Thảo (Tổ Lý)</option>
+                    <option value="chauhbm">12. Hồ Bạch Minh Châu (Tổ Lý)</option>
+                    <option value="thunt">13. Nguyễn Thị Thư (Tổ Kinh tế pháp luật)</option>
+                    <option value="ngavt">14. Võ Thị Nga (Tổ Kinh tế pháp luật)</option>
                 </select>
             </div>
 
@@ -1090,6 +1095,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
             </div>
             <div class="nav-btns">
                 <button class="btn-nav btn-nav-outline" id="btn-tab-student" onclick="showPortalView()"><i class="fa-solid fa-house"></i> Góc Học Sinh</button>
+                <button class="btn-nav btn-nav-outline" id="btn-tab-games" onclick="location.href='trochoi.html'"><i class="fa-solid fa-gamepad"></i> Trò Chơi</button>
                 <button class="btn-nav btn-nav-primary" id="btn-tab-teacher" onclick="openTeacherLogin()"><i class="fa-solid fa-chalkboard-user"></i> Quản Lý & Soạn Đề</button>
             </div>
         </nav>
@@ -1772,7 +1778,12 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                 subject: 'Hóa', 
                 defaultUrl: 'https://script.google.com/macros/s/AKfycbz1wIJ7nylQLgJpGV6MQBcZ2oo0FhyG_2VZTZS9aqk19OjwYykq0iQBa3jBjGocc5Covg/exec',
                 classes: [ "11A4", "11A3", "10A1", "10A6","HT1", "HT2", "HT3", "Lớp tự do"]  
-            }
+            },
+            'hangptt': { name: 'Cô Phạm Thị Thúy Hằng', subject: 'Sinh', defaultUrl: '', classes: ["Lớp tự do"] },
+            'thaoptx': { name: 'Cô Phan Thị Xuân Thảo', subject: 'Lý', defaultUrl: '', classes: ["Lớp tự do"] },
+            'chauhbm': { name: 'Cô Hồ Bạch Minh Châu', subject: 'Lý', defaultUrl: '', classes: ["Lớp tự do"] },
+            'thunt':   { name: 'Cô Nguyễn Thị Thư', subject: 'Kinh tế pháp luật', defaultUrl: '', classes: ["Lớp tự do"] },
+            'ngavt':   { name: 'Cô Võ Thị Nga', subject: 'Kinh tế pháp luật', defaultUrl: '', classes: ["Lớp tự do"] }
         };
 
         if (!localStorage.getItem('force_reset_session_2026')) {
