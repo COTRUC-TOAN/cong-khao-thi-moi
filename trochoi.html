@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[tc4] Sảnh Trò Chơi Toán</title>
+<title>[tc5] Sảnh Trò Chơi Toán</title>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes:true},TeX:{extensions:["AMSmath.js","AMSsymbols.js","noUndefined.js"],Macros:{frac:["\\dfrac{#1}{#2}",2]}},"HTML-CSS":{scale:105,matchFontHeight:true,availableFonts:["TeX"],linebreaks:{automatic:false}},showProcessingMessages:false,messageStyle:"none"});
 </script>
@@ -103,7 +103,7 @@ function jp(x){if(Array.isArray(x))return x;try{var r=JSON.parse(x);return Array
 function norm(q){
  if(!q||String(q.type||'MCQ')!=='MCQ')return null;
  var o=jp(q.options);if(o.length!==4||o.some(function(x){return !String(x).trim()}))return null;
- var a=String(q.ans||'').trim().toUpperCase().charAt(0),k='ABCD'.indexOf(a);if(k<0||!q.q)return null;
+ var a=String(q.ans||'').trim().toUpperCase().charAt(0),k=a?'ABCD'.indexOf(a):-1;if(k<0||!q.q)return null;
  var lv=String(q.level||'TH').toUpperCase();if(['NB','TH','VD','VDC'].indexOf(lv)<0)lv='TH';
  return{q:String(q.q),options:o.map(String),ans:k,exp:q.explanation||'',lv:lv,topic:q.topic||'',grade:String(q.grade||'')};
 }
@@ -111,16 +111,24 @@ function mj(el){try{MathJax.Hub.Queue(['Typeset',MathJax.Hub,el])}catch(e){}}
 function show(on){$('lobby').classList.toggle('hide',on);$('play').classList.toggle('hide',!on)}
 window.home=function(){show(false);$('play').innerHTML=''};
 /* ----- nguồn: đề ----- */
+var LOADMSG='';
+function flat(qs){var o=[],seen={};(qs||[]).forEach(function(q){if(q&&q.isDynamicConfig){(q.configs||[]).forEach(function(c){(c.pool||[]).forEach(function(x){if(x&&!seen[x.id||x.q]){seen[x.id||x.q]=1;o.push(x)}})})}else if(q){o.push(q)}});return o}
 async function loadExams(){
+ var st={ex:0,raw:0,ok:0,noans:0,other:0,dyn:0};
  try{
-  var r=await fetch(SCRIPT_URL),d=await r.json(),raw=d.exams||[],m={};
+  var r=await fetch(SCRIPT_URL),t=await r.text(),d;
+  try{d=JSON.parse(t)}catch(e){throw new Error('Máy chủ không trả dữ liệu đúng (có thể Google Drive đầy hoặc link Apps Script sai)')}
+  var raw=d.exams||[],m={};st.ex=raw.length;
   raw.forEach(function(ex){
    var qs=(Array.isArray(ex.questions)&&ex.questions.length)?ex.questions:jp(ex.questionsJson||ex.QuestionsJson||ex.questions);
-   var list=qs.map(norm).filter(Boolean);
+   if(qs.length&&qs[0]&&qs[0].isDynamicConfig)st.dyn++;
+   var fl=flat(qs),list=[];
+   fl.forEach(function(q){st.raw++;var n=norm(q);if(n){list.push(n);st.ok++}else{var ty=String((q&&q.type)||'MCQ');if(ty==='MCQ')st.noans++;else st.other++}});
    m[ex.id||ex.ID]={id:ex.id||ex.ID,title:ex.title||ex.Title||'',qs:list};
   });
   EXAMS=Object.keys(m).map(function(k){return m[k]}).filter(function(e){return e.title&&e.qs.length}).reverse();
- }catch(e){EXAMS=[];$('cnt').innerHTML='<b style="color:#dc2626">Chưa tải được danh sách đề (kiểm tra mạng hoặc Google Drive/Apps Script).</b>';}
+  LOADMSG='Đã tải '+st.ex+' đề ('+st.dyn+' đề động), '+st.raw+' câu: dùng được '+st.ok+' câu trắc nghiệm'+(st.noans?', '+st.noans+' câu trắc nghiệm bị ẩn đáp án (đề kiểm tra)':'')+(st.other?', '+st.other+' câu đúng–sai/trả lời ngắn/tự luận (chưa dùng)':'')+'.';
+ }catch(e){EXAMS=[];LOADMSG='<b style="color:#dc2626">Chưa tải được danh sách đề: '+esc(e.message||'lỗi mạng')+'</b>';}
  fillExams();
 }
 function fillExams(){
@@ -155,7 +163,7 @@ function setQS(){
  if(s==='exam'){var v=$('exs').value;QS=v==='*'?[].concat.apply([],EXAMS.map(function(e){return e.qs})):((EXAMS[+v]||{}).qs||[]).slice()}
  else{var g=$('bgr').value,t=$('btp').value;QS=BANK.filter(function(q){return q.grade===g&&(t==='*'||q.topic===t)})}
  var lv={NB:0,TH:0,VD:0,VDC:0};QS.forEach(function(q){lv[q.lv]++});
- $('cnt').textContent='Có '+QS.length+' câu trắc nghiệm (NB '+lv.NB+' · TH '+lv.TH+' · VD '+lv.VD+' · VDC '+lv.VDC+').';
+ $('cnt').innerHTML='Có '+QS.length+' câu trắc nghiệm (NB '+lv.NB+' · TH '+lv.TH+' · VD '+lv.VD+' · VDC '+lv.VDC+').'+(s==='exam'&&LOADMSG?'<br>'+LOADMSG:'');
  QUEUE=null;
 }
 var QUEUE=null;
