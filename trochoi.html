@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[tc12] Sảnh Trò Chơi Toán</title>
+<title>[tc13] Sảnh Trò Chơi Toán</title>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes:true},TeX:{extensions:["AMSmath.js","AMSsymbols.js","noUndefined.js"],Macros:{frac:["\\dfrac{#1}{#2}",2]}},"HTML-CSS":{scale:105,matchFontHeight:true,availableFonts:["TeX"],linebreaks:{automatic:false}},showProcessingMessages:false,messageStyle:"none"});
 </script>
@@ -11,7 +11,7 @@ MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" async></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(160deg,#1e1b4b,#312e81 55%,#4c1d95);color:#fff;min-height:100vh}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
+.wrap{max-width:980px;margin:0 auto;padding:54px 16px 16px}
 h1{margin:6px 0 2px;font-size:1.7rem}.sub{opacity:.8;margin-bottom:14px}
 .card{background:#fff;color:#1e293b;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{font-size:.85rem;font-weight:700;color:#475569;display:block;margin-bottom:3px}
@@ -68,6 +68,7 @@ select{padding:9px 10px;border-radius:10px;border:2px solid #c7d2fe;font-size:.9
 .tb{width:100%;border-collapse:collapse;background:#fff;color:#1e293b;border-radius:14px;overflow:hidden}.tb th{background:#4338ca;color:#fff;padding:8px;text-align:left}.tb td{padding:8px;border-bottom:1px solid #e2e8f0}.tb tr:nth-child(1) td{background:#fef9c3;font-weight:800}.tb tr:nth-child(2) td{background:#f1f5f9;font-weight:700}.tb tr:nth-child(3) td{background:#ffedd5;font-weight:700}
 .svb{margin-top:10px;font-size:.95rem}
 </style></head><body><div class="wrap">
+<button id="mus" class="btn s" style="position:fixed;right:64px;top:10px;z-index:20;padding:6px 12px" title="Bật/tắt nhạc nền">🎵</button>
 <button id="snd" class="btn s" style="position:fixed;right:10px;top:10px;z-index:20;padding:6px 12px" title="Bật/tắt âm thanh">🔊</button>
 <div id="gate" style="max-width:460px;margin:30px auto;padding:0 16px"><a href="index.html" class="btn s" style="text-decoration:none;display:inline-block;margin-bottom:10px">← Về Cổng Khảo Thí</a><div class="card"><h2 style="margin:0 0 6px">🔒 Trò chơi · dành cho giáo viên</h2><p style="color:#64748b;margin:0 0 12px;font-size:.92rem">Đăng nhập giống trang <b>Quản Lý &amp; Soạn Đề</b> để vào.</p><label style="font-weight:700;font-size:.85rem">Chọn giáo viên</label><select id="gt" style="width:100%;margin:4px 0 10px"></select><label style="font-weight:700;font-size:.85rem">Mật khẩu quản lý</label><input id="gp" type="password" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c7d2fe;margin:4px 0 10px"><div id="gurow" class="hide"><label style="font-weight:700;font-size:.85rem;color:#dc2626">Link Google Apps Script của thầy/cô</label><input id="gu" placeholder="https://script.google.com/.../exec" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c7d2fe;margin:4px 0 10px"></div><button class="btn" id="gb" onclick="gateGo()" style="width:100%">Vào trò chơi</button><div id="gmsg" style="margin-top:10px;font-size:.92rem"></div></div></div>
 <div id="lobby" class="hide">
@@ -89,6 +90,7 @@ select{padding:9px 10px;border-radius:10px;border:2px solid #c7d2fe;font-size:.9
 <div class="g" onclick="startWheel()"><div class="ic">🎡</div><b>Vòng quay · Hộp bí mật</b><span>Cô chiếu cả lớp: quay hoặc mở hộp để bốc câu hỏi, chấm điểm theo nhóm.</span></div>
 <div class="g" onclick="startSort()"><div class="ic">🧩</div><b>Kéo thả sắp bước giải</b><span>Sắp xếp các bước của lời giải theo đúng thứ tự.</span></div>
 <div class="g" onclick="startGraph()"><div class="ic">📈</div><b>Vẽ đồ thị kéo thanh trượt</b><span>Kéo thanh trượt a, b, c cho đồ thị trùng đồ thị mẫu.</span></div>
+<div class="g" onclick="location.href='game-luc-lap.html'"><div class="ic">🌿</div><b>Cấu tạo lục lạp (Sinh học)</b><span>Kéo thả thẻ tên vào đúng ô trên hình minh họa. Cô Hằng.</span></div>
 <div class="g" onclick="startBoard()"><div class="ic">🏆</div><b>Bảng xếp hạng lớp</b><span>Xem ai đứng đầu từng trò, từng lớp. Điểm tự lưu khi chơi xong.</span></div>
 </div></div>
 <div id="play" class="hide"></div>
@@ -219,9 +221,23 @@ var SFX={
  tense:function(){SFX.untense();tone(90,2,'sawtooth',.05,0,260);var k=0;TN=setInterval(function(){tone(70,.16,'sine',.5);tone(70,.16,'sine',.4,.17);k++},600);tone(70,.16,'sine',.5);tone(70,.16,'sine',.4,.17)},
  untense:function(){if(TN){clearInterval(TN);TN=null}}
 };
-document.addEventListener('click',function(){ac()},true);
+document.addEventListener('click',function(){ac();musOn()},true);
+function paintMus(){$('mus').style.opacity=MUS?1:.4}
+$('mus').onclick=function(){MUS=!MUS;try{localStorage.setItem('tc_music',MUS?'1':'0')}catch(e){}paintMus();if(MUS)musOn();else musOff()};paintMus();
 function paintSnd(){$('snd').textContent=MUTE?'🔇':'🔊'}
-$('snd').onclick=function(){MUTE=!MUTE;try{localStorage.setItem('tc_mute',MUTE?'1':'0')}catch(e){}paintSnd();if(!MUTE)SFX.ok();else SFX.untense()};paintSnd();
+$('snd').onclick=function(){MUTE=!MUTE;try{localStorage.setItem('tc_mute',MUTE?'1':'0')}catch(e){}paintSnd();if(!MUTE){SFX.ok();musOn()}else{SFX.untense();musOff()}};paintSnd();
+/* ===== NHẠC NỀN (tự tạo, không cần file) ===== */
+var MUS=true;try{MUS=localStorage.getItem('tc_music')!=='0'}catch(e){}
+var MU={iv:null,t:0,step:0};
+var CHD=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]],BAS=[65.41,55,43.65,49],PEN=[523.25,587.33,659.25,783.99,880,1046.5];
+function musSched(){var c=AC;if(!c||MUTE||!MUS)return;if(MU.t<c.currentTime)MU.t=c.currentTime+.05;
+ while(MU.t<c.currentTime+.7){var s=MU.step,bar=Math.floor(s/8)%4,k=s%8,ch=CHD[bar],dl=MU.t-c.currentTime;
+  tone(ch[k%3]*2,.34,'triangle',.028,dl);if(k%4===0)tone(BAS[bar],.55,'sine',.075,dl);
+  if(k%2===0&&Math.random()<.6)tone(PEN[Math.floor(Math.random()*PEN.length)],.5,'sine',.022,dl);
+  MU.t+=.3;MU.step++}}
+function musOn(){if(MU.iv||!MUS||MUTE)return;if(!ac())return;MU.t=AC.currentTime+.1;MU.iv=setInterval(musSched,200)}
+function musOff(){if(MU.iv){clearInterval(MU.iv);MU.iv=null}}
+document.addEventListener('visibilitychange',function(){if(document.hidden)musOff();else musOn()});
 /* ===== AI LÀ TRIỆU PHÚ ===== */
 var PRIZE=['200.000','400.000','600.000','1.000.000','2.000.000','3.000.000','6.000.000','10.000.000','14.000.000','22.000.000','30.000.000','40.000.000','60.000.000','85.000.000','150.000.000'];
 var PLAN=[['NB'],['NB'],['NB'],['NB'],['NB','TH'],['TH'],['TH'],['TH'],['TH','VD'],['VD'],['VD'],['VD'],['VD'],['VDC','VD'],['VDC','VD']];
