@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[tc13] Sảnh Trò Chơi Toán</title>
+<title>[tc15] Sảnh Trò Chơi Toán</title>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes:true},TeX:{extensions:["AMSmath.js","AMSsymbols.js","noUndefined.js"],Macros:{frac:["\\dfrac{#1}{#2}",2]}},"HTML-CSS":{scale:105,matchFontHeight:true,availableFonts:["TeX"],linebreaks:{automatic:false}},showProcessingMessages:false,messageStyle:"none"});
 </script>
@@ -67,10 +67,20 @@ select{padding:9px 10px;border-radius:10px;border:2px solid #c7d2fe;font-size:.9
 
 .tb{width:100%;border-collapse:collapse;background:#fff;color:#1e293b;border-radius:14px;overflow:hidden}.tb th{background:#4338ca;color:#fff;padding:8px;text-align:left}.tb td{padding:8px;border-bottom:1px solid #e2e8f0}.tb tr:nth-child(1) td{background:#fef9c3;font-weight:800}.tb tr:nth-child(2) td{background:#f1f5f9;font-weight:700}.tb tr:nth-child(3) td{background:#ffedd5;font-weight:700}
 .svb{margin-top:10px;font-size:.95rem}
+.ed,.lab{position:relative;max-width:760px;margin:0 auto;user-select:none;-webkit-user-select:none}.ed{touch-action:none;cursor:crosshair}
+.ed img,.lab img{width:100%;display:block;border-radius:10px;-webkit-user-drag:none;pointer-events:none}
+.bxo{position:absolute;border:2px dashed #ca8a04;background:rgba(250,204,21,.3);border-radius:6px;font-weight:800;color:#713f12;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.erow{display:flex;gap:8px;align-items:center;margin:5px 0}.erow b{width:26px;height:26px;border-radius:50%;background:#facc15;color:#713f12;display:flex;align-items:center;justify-content:center;flex:none}.erow input{flex:1;max-width:340px;padding:8px;border-radius:10px;border:2px solid #c7d2fe}
+.tg{position:absolute;border:2px dashed #6366f1;background:rgba(255,255,255,.85);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#1e1b4b;font-weight:700;line-height:1.1;overflow:hidden;cursor:pointer;padding:1px}
+.tg.hot{border-color:#d97706;background:rgba(254,243,199,.95)}.tg.right{border:2px solid #16a34a;background:#dcfce7}.tg.wrong{border:2px solid #dc2626;background:#fee2e2}
+.pool{background:#eef2ff;border-radius:12px;padding:8px;margin-top:10px;min-height:52px;text-align:center}
+.ch{display:inline-block;background:#4338ca;color:#fff;border-radius:20px;padding:8px 14px;margin:4px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.ch.sel{background:#d97706}
+.ch.ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:60;opacity:.92;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+
 </style></head><body><div class="wrap">
 <button id="mus" class="btn s" style="position:fixed;right:64px;top:10px;z-index:20;padding:6px 12px" title="Bật/tắt nhạc nền">🎵</button>
 <button id="snd" class="btn s" style="position:fixed;right:10px;top:10px;z-index:20;padding:6px 12px" title="Bật/tắt âm thanh">🔊</button>
-<div id="gate" style="max-width:460px;margin:30px auto;padding:0 16px"><a href="index.html" class="btn s" style="text-decoration:none;display:inline-block;margin-bottom:10px">← Về Cổng Khảo Thí</a><div class="card"><h2 style="margin:0 0 6px">🔒 Trò chơi · dành cho giáo viên</h2><p style="color:#64748b;margin:0 0 12px;font-size:.92rem">Đăng nhập giống trang <b>Quản Lý &amp; Soạn Đề</b> để vào.</p><label style="font-weight:700;font-size:.85rem">Chọn giáo viên</label><select id="gt" style="width:100%;margin:4px 0 10px"></select><label style="font-weight:700;font-size:.85rem">Mật khẩu quản lý</label><input id="gp" type="password" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c7d2fe;margin:4px 0 10px"><div id="gurow" class="hide"><label style="font-weight:700;font-size:.85rem;color:#dc2626">Link Google Apps Script của thầy/cô</label><input id="gu" placeholder="https://script.google.com/.../exec" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c7d2fe;margin:4px 0 10px"></div><button class="btn" id="gb" onclick="gateGo()" style="width:100%">Vào trò chơi</button><div id="gmsg" style="margin-top:10px;font-size:.92rem"></div></div></div>
+<div id="gate" style="max-width:460px;margin:30px auto;padding:0 16px"><a href="index.html" class="btn s" style="text-decoration:none;display:inline-block;margin-bottom:10px">← Về Cổng Khảo Thí</a><div class="card"><h2 style="margin:0 0 6px">🔒 Trò chơi · dành cho giáo viên</h2><p style="color:#64748b;margin:0 0 12px;font-size:.92rem">Đăng nhập giống trang <b>Quản Lý &amp; Soạn Đề</b> để vào.</p><div id="gwho" class="hide" style="background:#eef2ff;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-weight:700"></div><div id="gsel"><label style="font-weight:700;font-size:.85rem">Chọn giáo viên</label><select id="gt" style="width:100%;margin:4px 0 10px"></select></div><label style="font-weight:700;font-size:.85rem">Mật khẩu quản lý</label><input id="gp" type="password" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c7d2fe;margin:4px 0 10px"><div id="gurow" class="hide"><label style="font-weight:700;font-size:.85rem;color:#dc2626">Link Google Apps Script của thầy/cô</label><input id="gu" placeholder="https://script.google.com/.../exec" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c7d2fe;margin:4px 0 10px"></div><button class="btn" id="gb" onclick="gateGo()" style="width:100%">Vào trò chơi</button><div id="gmsg" style="margin-top:10px;font-size:.92rem"></div></div></div>
 <div id="lobby" class="hide">
 <a href="index.html" class="btn s" style="text-decoration:none;display:inline-block;margin-bottom:6px">← Về Cổng Khảo Thí</a>
 <h1>🎮 Sảnh Trò Chơi Toán</h1><div class="sub">Trường THPT Long Thới · câu hỏi tự đổi số mỗi lần chơi</div>
@@ -91,7 +101,7 @@ select{padding:9px 10px;border-radius:10px;border:2px solid #c7d2fe;font-size:.9
 <div class="g" onclick="startSort()"><div class="ic">🧩</div><b>Kéo thả sắp bước giải</b><span>Sắp xếp các bước của lời giải theo đúng thứ tự.</span></div>
 <div class="g" onclick="startGraph()"><div class="ic">📈</div><b>Vẽ đồ thị kéo thanh trượt</b><span>Kéo thanh trượt a, b, c cho đồ thị trùng đồ thị mẫu.</span></div>
 <div class="g" onclick="location.href='game-luc-lap.html'"><div class="ic">🌿</div><b>Cấu tạo lục lạp (Sinh học)</b><span>Kéo thả thẻ tên vào đúng ô trên hình minh họa. Cô Hằng.</span></div>
-<div class="g" onclick="startBoard()"><div class="ic">🏆</div><b>Bảng xếp hạng lớp</b><span>Xem ai đứng đầu từng trò, từng lớp. Điểm tự lưu khi chơi xong.</span></div>
+<div class="g" onclick="startLabEdit()" style="border:3px dashed #facc15"><div class="ic">✏️</div><b>Soạn trò gắn nhãn hình</b><span>Cô tự tải hình, vẽ ô, gõ tên: làm trò kéo thả cho bất kỳ bài nào.</span></div><div id="labcards" style="display:contents"></div><div class="g" onclick="startBoard()"><div class="ic">🏆</div><b>Bảng xếp hạng lớp</b><span>Xem ai đứng đầu từng trò, từng lớp. Điểm tự lưu khi chơi xong.</span></div>
 </div></div>
 <div id="play" class="hide"></div>
 </div>
@@ -474,7 +484,7 @@ function gWin(){GR_.done=true;SFX.big();var pts=Math.max(20,100-20*GR_.h);GR_.sc
 
 
 /* ===== LƯU ĐIỂM + BẢNG XẾP HẠNG ===== */
-var GN={mil:'💰 Triệu phú',race:'🏎️ Đua xe',match:'🃏 Ghép thẻ',sort:'🧩 Sắp bước giải',graph:'📈 Vẽ đồ thị'};
+var GN={mil:'💰 Triệu phú',race:'🏎️ Đua xe',match:'🃏 Ghép thẻ',sort:'🧩 Sắp bước giải',graph:'📈 Vẽ đồ thị',label:'🏷️ Gắn nhãn hình'};
 function safeK(s){return String(s).replace(/[.#$\[\]\/]/g,'_').replace(/\s+/g,' ').trim()}
 function prof(){return{name:($('pn')&&$('pn').value||'').trim(),cls:($('pc')&&$('pc').value||'').trim()}}
 try{var sp=JSON.parse(localStorage.getItem('tc_prof')||'{}');if(sp.name)$('pn').value=sp.name;if(sp.cls)$('pc').value=sp.cls}catch(e){}
@@ -517,6 +527,132 @@ function boardLoad(){
  }catch(e){el.innerHTML='<div class="card" style="color:#dc2626">Không kết nối được Firebase.</div>'}
 }
 
+/* ===== TRÒ GẮN NHÃN HÌNH (giáo viên tự soạn, lưu trong Firebase) ===== */
+var LABS={},LABIMG={},labRef=null,LB=null,ED=null;
+function labWatch(){
+ if(labRef)return;
+ try{labRef=dbRef('trochoi_labels');labRef.on('value',function(s){LABS=s.val()||{};labList()},function(err){$('labcards').innerHTML='<div class="g soon"><div class="ic">⚠️</div><b>Chưa đọc được trò tự soạn</b><span>'+(String(err&&err.code)==='PERMISSION_DENIED'?'Firebase chưa cập nhật quy tắc (dán file firebase-rules.json mới).':'Lỗi mạng.')+'</span></div>'})}catch(e){}
+}
+function labList(){
+ var ids=Object.keys(LABS).sort(function(a,b){return(LABS[b].ts||0)-(LABS[a].ts||0)});
+ $('labcards').innerHTML=ids.map(function(id){var m=LABS[id];if(!m||!m.title)return'';
+  return'<div class="g" onclick="startLab(\''+id+'\')"><div class="ic">🏷️</div><b>'+esc(m.title)+'</b><span>'+esc(m.subj||'')+(m.subj?' · ':'')+(m.n||0)+' ô · '+esc(m.ownerName||'')+'</span>'+(m.owner===TID?'<div><button class="btn s" style="margin-top:8px;padding:4px 10px;font-size:.8rem" onclick="event.stopPropagation();labDel(\''+id+'\')">🗑 Xóa</button></div>':'')+'</div>'}).join('');
+}
+window.labDel=function(id){
+ var m=LABS[id];if(!m||m.owner!==TID)return;
+ if(!confirm('Xóa trò "'+m.title+'"? Xóa rồi không lấy lại được.'))return;
+ dbRef('trochoi_labels/'+id).remove();dbRef('trochoi_labimg/'+id).remove();delete LABIMG[id];SFX.miss();
+};
+function bxArr(m){var b=m&&m.boxes;if(!b)return[];return Array.isArray(b)?b.filter(Boolean):Object.keys(b).map(function(k){return b[k]})}
+/* ---- soạn ---- */
+window.startLabEdit=function(){
+ ED={img:'',boxes:[],saved:false};show(true);
+ $('play').innerHTML='<div class="top"><button class="btn s" onclick="home()">← Về sảnh</button><b>✏️ Soạn trò gắn nhãn hình</b></div><div class="card">'+
+ '<div class="row"><div><label>Tên trò</label><input id="et" maxlength="80" placeholder="VD: Cấu tạo tế bào" style="padding:9px;border-radius:10px;border:2px solid #c7d2fe;width:240px"></div><div><label>Môn / bài (không bắt buộc)</label><input id="es" maxlength="60" placeholder="VD: Sinh 10 · Bài 7" style="padding:9px;border-radius:10px;border:2px solid #c7d2fe;width:220px"></div></div>'+
+ '<p style="margin:12px 0 4px"><b>① Chọn hình</b> (ảnh chụp hoặc ảnh tải về, có thể to, trang tự nén nhỏ) <input type="file" id="ef" accept="image/*"></p><div id="eh" style="font-size:.88rem;color:#64748b"></div>'+
+ '<div id="ew"></div><div id="el"></div><div style="margin-top:12px"><button class="btn" id="esv">💾 Lưu trò</button> <span id="emsg" style="font-weight:700"></span></div></div>';
+ $('ef').onchange=edFile;$('esv').onclick=edSave;
+};
+function edFile(){
+ var f=this.files[0];if(!f)return;$('eh').textContent='Đang nén hình...';
+ var rd=new FileReader();rd.onerror=function(){$('eh').textContent='Không đọc được file này.'};
+ rd.onload=function(){var im=new Image();im.onerror=function(){$('eh').textContent='File này không phải hình ảnh dùng được.'};
+  im.onload=function(){
+   var sc=Math.min(1,1000/Math.max(im.width,im.height)),w=Math.round(im.width*sc),h=Math.round(im.height*sc),q=.85,out='';
+   for(var k=0;k<10;k++){var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);out=c.toDataURL('image/jpeg',q);if(out.length<=230000)break;if(q>.5)q-=.1;else{w=Math.round(w*.85);h=Math.round(h*.85)}}
+   if(out.length>420000){$('eh').textContent='Hình quá nặng, cô chọn hình khác nhé.';return}
+   ED.img=out;ED.boxes=[];$('eh').textContent='Đã nén còn khoảng '+Math.round(out.length*.75/1024)+' KB.';edImg()};
+  im.src=rd.result};
+ rd.readAsDataURL(f);
+}
+function edImg(){
+ $('ew').innerHTML='<p style="margin:12px 0 4px"><b>② Kéo chuột (hoặc ngón tay) trên hình để vẽ ô nhãn</b> ở từng bộ phận cần gọi tên. Vẽ sai thì bấm ✖ ở danh sách rồi vẽ lại.</p><div class="ed" id="edc"><img id="edi" src="'+ED.img+'" draggable="false"></div>';
+ $('el').innerHTML='<p style="margin:12px 0 4px"><b>③ Gõ tên đúng cho từng ô</b></p><div id="elist"></div>';
+ var edc=$('edc'),dr=null;
+ function pos(e){var r=edc.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+ function rect(a,b){return{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)}}
+ function pv(r){dr.pv.style.left=r.x*100+'%';dr.pv.style.top=r.y*100+'%';dr.pv.style.width=r.w*100+'%';dr.pv.style.height=r.h*100+'%'}
+ edc.onpointerdown=function(e){if(ED.saved)return;dr={a:pos(e)};dr.pv=document.createElement('div');dr.pv.className='bxo';edc.appendChild(dr.pv);pv({x:dr.a.x,y:dr.a.y,w:0,h:0});try{edc.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()};
+ edc.onpointermove=function(e){if(!dr)return;pv(rect(dr.a,pos(e)))};
+ function fin(e,cancel){if(!dr)return;var r=rect(dr.a,pos(e));dr.pv.remove();dr=null;if(cancel)return;
+  if(r.w>.025&&r.h>.025){if(ED.boxes.length>=12){$('emsg').style.color='#dc2626';$('emsg').textContent='Tối đa 12 ô cho một trò.';return}
+   ED.boxes.push({x:r.x,y:r.y,w:r.w,h:r.h,t:''});SFX.click();edBoxes(true)}}
+ edc.onpointerup=function(e){fin(e,false)};edc.onpointercancel=function(e){fin(e,true)};
+ edBoxes();
+}
+function edBoxes(focusLast){
+ var edc=$('edc');[].forEach.call(edc.querySelectorAll('.bxo.k'),function(n){n.remove()});
+ ED.boxes.forEach(function(b,i){var d=document.createElement('div');d.className='bxo k';d.textContent=i+1;d.style.cssText='left:'+b.x*100+'%;top:'+b.y*100+'%;width:'+b.w*100+'%;height:'+b.h*100+'%';edc.appendChild(d)});
+ $('elist').innerHTML=ED.boxes.length?ED.boxes.map(function(b,i){return'<div class="erow"><b>'+(i+1)+'</b><input data-i="'+i+'" maxlength="60" value="'+String(b.t).replace(/"/g,'&quot;')+'" placeholder="Tên đúng của ô '+(i+1)+'"><button class="btn s" data-d="'+i+'" style="padding:6px 10px">✖</button></div>'}).join(''):'<div style="color:#64748b;font-size:.9rem">Chưa có ô nào. Cô kéo trên hình để vẽ ô đầu tiên.</div>';
+ [].forEach.call($('elist').querySelectorAll('input'),function(inp){inp.oninput=function(){ED.boxes[+inp.dataset.i].t=inp.value}});
+ [].forEach.call($('elist').querySelectorAll('button'),function(bt){bt.onclick=function(){ED.boxes.splice(+bt.dataset.d,1);SFX.miss();edBoxes()}});
+ if(focusLast){var ins=$('elist').querySelectorAll('input');if(ins.length)ins[ins.length-1].focus()}
+}
+function r4(v){return Math.round(v*10000)/10000}
+function edSave(){
+ var m=$('emsg');m.style.color='#dc2626';
+ var t=$('et').value.trim(),s=$('es').value.trim();
+ if(ED.saved)return;
+ if(!ED.img){m.textContent='Cô chọn hình trước nhé.';return}
+ if(!t){m.textContent='Cô đặt tên cho trò nhé.';return}
+ if(ED.boxes.length<2){m.textContent='Cần ít nhất 2 ô.';return}
+ var names=ED.boxes.map(function(b){return b.t.trim()});
+ if(names.some(function(x){return !x})){m.textContent='Còn ô chưa gõ tên.';return}
+ var low=names.map(function(x){return x.toLowerCase()});
+ if(low.some(function(x,i){return low.indexOf(x)!==i})){m.textContent='Có 2 ô trùng tên, cô sửa giúp để học sinh không bị rối.';return}
+ var mine=Object.keys(LABS).filter(function(k){return LABS[k].owner===TID}).length;
+ if(mine>=30){m.textContent='Mỗi cô tối đa 30 trò. Cô xóa bớt trò cũ rồi lưu lại.';return}
+ var id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ var meta={title:t,subj:s,owner:TID,ownerName:TEACH[TID]?TEACH[TID][0]:'',n:ED.boxes.length,ts:Date.now(),boxes:ED.boxes.map(function(b,i){return{x:r4(b.x),y:r4(b.y),w:r4(b.w),h:r4(b.h),t:names[i]}})};
+ $('esv').disabled=true;m.style.color='#475569';m.textContent='Đang lưu...';
+ try{
+  dbRef('trochoi_labimg/'+id).set(ED.img).then(function(){return dbRef('trochoi_labels/'+id).set(meta)}).then(function(){
+   ED.saved=true;LABIMG[id]=ED.img;SFX.win();m.style.color='#15803d';m.innerHTML='✅ Đã lưu! Trò hiện trong sảnh. <button class="btn" onclick="home()" style="padding:6px 12px">Về sảnh</button> <button class="btn s" onclick="startLab(\''+id+'\')" style="padding:6px 12px">Chơi thử</button>'
+  }).catch(function(err){$('esv').disabled=false;m.style.color='#dc2626';m.textContent=(err&&err.code==='PERMISSION_DENIED')?'Firebase chưa cho ghi. Cô dán file firebase-rules.json mới vào Rules rồi Publish nhé.':'Chưa lưu được (lỗi mạng). Cô thử lại.'});
+ }catch(e){$('esv').disabled=false;m.style.color='#dc2626';m.textContent='Không kết nối được Firebase.'}
+}
+/* ---- chơi ---- */
+window.startLab=function(id){
+ var m=LABS[id];if(!m)return;show(true);
+ $('play').innerHTML='<div class="top"><button class="btn s" onclick="home()">← Về sảnh</button><b>🏷️ '+esc(m.title)+'</b></div><div class="card" id="lbw">Đang tải hình...</div>';
+ if(LABIMG[id]){labGo(id);return}
+ dbRef('trochoi_labimg/'+id).once('value').then(function(s){var v=s.val();if(!v){$('lbw').textContent='Không tìm thấy hình của trò này.';return}LABIMG[id]=v;labGo(id)},function(){$('lbw').textContent='Không tải được hình (lỗi mạng hoặc Firebase chưa cho đọc).'});
+};
+function labGo(id){
+ var m=LABS[id],bx=bxArr(m);if(!bx.length){$('lbw').textContent='Trò này chưa có ô nào.';return}
+ LB={id:id,bx:bx,place:bx.map(function(){return-1}),sel:-1,checks:0,done:false,mark:null,order:shuf(bx.map(function(_,i){return i}))};
+ $('lbw').innerHTML='<div style="margin-bottom:8px;color:#475569;font-size:.92rem">Kéo thẻ tên vào đúng ô trên hình (hoặc bấm thẻ rồi bấm ô). Bấm vào ô đã điền để lấy thẻ ra.</div><div class="lab" id="lbi"><img src="'+LABIMG[id]+'" draggable="false">'+bx.map(function(b,i){return'<div class="tg" data-i="'+i+'" style="left:'+b.x*100+'%;top:'+b.y*100+'%;width:'+b.w*100+'%;height:'+b.h*100+'%"></div>'}).join('')+'</div><div class="pool" id="lbp"></div><div class="row" style="margin-top:10px"><button class="btn" id="lbc">✔ Kiểm tra</button><button class="btn s" id="lbr">↺ Làm lại</button><span id="lbm" style="font-weight:700"></span></div><div id="svbox"></div>';
+ $('lbi').onclick=function(e){var t=e.target.closest('.tg');if(!t||LB.done)return;var b=+t.dataset.i;
+  if(LB.sel>=0)labPut(b,LB.sel);else if(LB.place[b]>=0){LB.place[b]=-1;LB.mark=null;SFX.click();labDraw()}};
+ var pool=$('lbp');
+ pool.onpointerdown=function(e){var c=e.target.closest('.ch');if(!c||LB.done)return;var i=+c.dataset.i,sx=e.clientX,sy=e.clientY,g=null;
+  function mv(ev){if(!g&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;if(!g){g=c.cloneNode(true);g.className='ch ghost';document.body.appendChild(g);c.style.opacity='.3'}g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';ev.preventDefault()}
+  function up(ev){document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+   if(g){g.remove();c.style.opacity='';if(ev.type==='pointerup'){var el=document.elementFromPoint(ev.clientX,ev.clientY),t=el&&el.closest&&el.closest('.tg');if(t)labPut(+t.dataset.i,i)}}
+   else if(ev.type==='pointerup'){LB.sel=(LB.sel===i?-1:i);SFX.sel();labDraw()}}
+  document.addEventListener('pointermove',mv,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)};
+ $('lbc').onclick=labCheck;$('lbr').onclick=function(){SFX.click();labGo(id)};
+ labDraw();
+}
+function labPut(b,i){if(LB.done)return;LB.place[b]=i;LB.sel=-1;LB.mark=null;SFX.pair();labDraw()}
+function labDraw(){
+ if(!LB||!$('lbi'))return;
+ var placed={};LB.place.forEach(function(p){if(p>=0)placed[p]=1});
+ [].forEach.call($('lbi').querySelectorAll('.tg'),function(t){var b=+t.dataset.i,p=LB.place[b];
+  t.textContent=p>=0?LB.bx[p].t:(b+1);t.style.opacity=p>=0?1:.7;
+  t.className='tg'+(LB.mark?(LB.mark[b]?' right':' wrong'):'')+(LB.sel>=0&&p<0?' hot':'');
+  var h=t.clientHeight||30;t.style.fontSize=(p>=0?Math.max(8,Math.min(15,h*.42)):Math.max(9,Math.min(16,h*.5)))+'px'});
+ $('lbp').innerHTML=LB.order.filter(function(i){return !placed[i]}).map(function(i){return'<span class="ch'+(LB.sel===i?' sel':'')+'" data-i="'+i+'">'+esc(LB.bx[i].t)+'</span>'}).join('')||'<span style="color:#64748b">Đã đặt hết thẻ. Bấm Kiểm tra nhé!</span>';
+}
+window.addEventListener('resize',function(){labDraw()});
+function labCheck(){
+ if(LB.done)return;var m=$('lbm'),n=LB.bx.length;
+ if(LB.place.some(function(p){return p<0})){m.style.color='#dc2626';m.textContent='Em đặt hết thẻ vào ô rồi mới kiểm tra nhé.';SFX.miss();return}
+ LB.checks++;var ok=0;LB.mark=LB.place.map(function(p,b){var r=p===b;if(r)ok++;return r});
+ if(ok===n){LB.done=true;var sc=Math.max(100,500-(LB.checks-1)*50);SFX.win();m.style.color='#15803d';m.textContent='🎉 Chính xác 100%! Điểm: '+sc+(LB.checks>1?' (kiểm tra '+LB.checks+' lần)':' (đúng ngay lần đầu!)');labDraw();saveScore('label',sc,'svbox')}
+ else{SFX.bad();m.style.color='#dc2626';m.textContent=ok+'/'+n+' ô đúng. Sửa các ô đỏ rồi kiểm tra lại (mỗi lần kiểm tra thêm trừ 50 điểm).';labDraw()}
+}
+
 /* ===== CỔNG ĐĂNG NHẬP GIÁO VIÊN ===== */
 var TEACH={"trucnt": ["Cô Nguyễn Thanh Trúc", "Toán", "https://script.google.com/macros/s/AKfycbwCvBhKhNZiA-hUHPc24wX9mhU4x1nQLK7tkhi3ZbdLFZJ6pLhwfNd4539l7n9ZC83l/exec"], "vanntkt": ["Cô Nguyễn Thị Kiều Tuyết Vân", "Toán", "https://script.google.com/macros/s/AKfycbz6hABwNEauRdKBuFTk5VrNIMpeqIGjO2SwcwrjvvTHZOUZvVzP375IN00fhDGyNo3n/exec"], "hoantt": ["Cô Nguyễn Thị Thu Hoa", "Toán", "https://script.google.com/macros/s/AKfycbwRVFqrZhutm25LLUtxYY0zvlABaSyvf-E-fPjMZ50UrQmnQ_Y0vkvcKMYQKtD92Lay4A/exec"], "nhuntq": ["Cô Nguyễn Thị Quỳnh Như", "Toán", "https://script.google.com/macros/s/AKfycbyaS-r3FKM3skkyp8upTfb0HFf2Msj_e5X3gBPuqxO9-ws2FMZwBmEFITrDzrkYZsI/exec"], "trunght": ["Thầy Hồ Thanh Trung", "Toán", "https://script.google.com/macros/s/AKfycby6TocaQCs5KPsTb8_ZHL85LVtJYx_p1MUNrE0hBhIwG_eRksII3B6y5xqNFZxoMbOdSQ/exec"], "nampn": ["Thầy Phạm Nhật Nam", "Toán", ""], "chauttm": ["Cô Trần Thị Minh Châu", "Toán", ""], "hanhvv": ["Thầy Vũ Văn Hanh", "GD Quốc Phòng", "https://script.google.com/macros/s/AKfycbz9CO5rVEMgpD9CrOdst4To_8Sx65rjfKcpDViApmvGe6bURsiay_lDyIp1pVHOWxxMVA/exec"], "lypt": ["Cô Phạm Thùy Ly", "Hóa", "https://script.google.com/macros/s/AKfycbz1wIJ7nylQLgJpGV6MQBcZ2oo0FhyG_2VZTZS9aqk19OjwYykq0iQBa3jBjGocc5Covg/exec"], "hangptt": ["Cô Phạm Thị Thúy Hằng", "Sinh", "https://script.google.com/macros/s/AKfycbyis9oTTJp9F_3O91ngEDqjfxGEyXFS0Jy6XvUr80iEqdhIsFEzKiiuFyqrnPws8S5b/exec"], "thaoptx": ["Cô Phan Thị Xuân Thảo", "Lý", ""], "chauhbm": ["Cô Hồ Bạch Minh Châu", "Lý", ""], "thunt": ["Cô Nguyễn Thị Thư", "Kinh tế pháp luật", ""], "ngavt": ["Cô Võ Thị Nga", "Kinh tế pháp luật", ""]};
 var DEFURL=TEACH.trucnt[2];
@@ -524,11 +660,14 @@ function gateFill(){
  var sel=$('gt'),last=sessionStorage.getItem('tc_tid')||localStorage.getItem('current_teacher_id')||localStorage.getItem('tc_last_tid')||'trucnt';
  sel.innerHTML=Object.keys(TEACH).map(function(k,i){return'<option value="'+k+'"'+(k===last?' selected':'')+'>'+(i+1)+'. '+esc(TEACH[k][0].replace(/^(Cô|Thầy)\s+/,''))+' ('+esc(TEACH[k][1])+')</option>'}).join('');
  sel.onchange=gateUrl;gateUrl();
+ var known=localStorage.getItem('current_teacher_id')||sessionStorage.getItem('tc_tid')||localStorage.getItem('tc_last_tid');
+ if(known&&TEACH[known]){sel.value=known;gateUrl();$('gsel').classList.add('hide');var w=$('gwho');w.classList.remove('hide');w.innerHTML='👋 '+esc(TEACH[known][0])+' <a href="#" id="gchg" style="font-weight:400;font-size:.8rem;margin-left:8px">không phải? đổi</a>';$('gchg').onclick=function(e){e.preventDefault();$('gsel').classList.remove('hide');w.classList.add('hide')}}
+ try{$('gp').focus()}catch(e){}
  $('gp').onkeydown=function(e){if(e.key==='Enter')gateGo()};
 }
 function urlFor(t){return(localStorage.getItem('teacher_script_url_'+t)||TEACH[t][2]||'').trim()}
 function gateUrl(){var t=$('gt').value,u=urlFor(t);$('gurow').classList.toggle('hide',!!u);$('gu').value=u}
-function unlock(){$('gate').classList.add('hide');$('lobby').classList.remove('hide');loadExams()}
+function unlock(){$('gate').classList.add('hide');$('lobby').classList.remove('hide');loadExams();labWatch()}
 async function check(url,pw){
  var last='';
  for(var i=0;i<3;i++){
