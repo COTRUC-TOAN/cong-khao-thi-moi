@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[tc5] Sảnh Trò Chơi Toán</title>
+<title>[tc7] Sảnh Trò Chơi Toán</title>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes:true},TeX:{extensions:["AMSmath.js","AMSsymbols.js","noUndefined.js"],Macros:{frac:["\\dfrac{#1}{#2}",2]}},"HTML-CSS":{scale:105,matchFontHeight:true,availableFonts:["TeX"],linebreaks:{automatic:false}},showProcessingMessages:false,messageStyle:"none"});
 </script>
@@ -69,6 +69,7 @@ select{padding:9px 10px;border-radius:10px;border:2px solid #c7d2fe;font-size:.9
 .svb{margin-top:10px;font-size:.95rem}
 </style></head><body><div class="wrap">
 <div id="lobby">
+<a href="index.html" class="btn s" style="text-decoration:none;display:inline-block;margin-bottom:6px">← Về Cổng Khảo Thí</a>
 <h1>🎮 Sảnh Trò Chơi Toán</h1><div class="sub">Trường THPT Long Thới · câu hỏi tự đổi số mỗi lần chơi</div>
 <div class="card" style="margin-bottom:12px"><div class="row"><div><label>Tên em</label><input id="pn" style="padding:9px;border-radius:10px;border:2px solid #c7d2fe;width:190px" placeholder="Nguyễn Văn A"></div><div><label>Lớp</label><select id="pc"><option value="">— chọn lớp —</option><option>10A4</option><option>10A6</option><option>10A10</option><option>12A3</option><option>12A12</option><option>HT12-1</option><option>HT12-2</option><option>HT11-1</option><option>HT11-2</option><option>HT10</option><option>Lớp tự do</option></select></div><div style="font-size:.85rem;color:#64748b;max-width:300px">Điền tên và lớp để điểm được lưu lên bảng xếp hạng.</div></div></div>
 
@@ -111,13 +112,23 @@ function mj(el){try{MathJax.Hub.Queue(['Typeset',MathJax.Hub,el])}catch(e){}}
 function show(on){$('lobby').classList.toggle('hide',on);$('play').classList.toggle('hide',!on)}
 window.home=function(){show(false);$('play').innerHTML=''};
 /* ----- nguồn: đề ----- */
+var FROMCACHE='';
+async function getData(){
+ var last='';
+ for(var i=0;i<4;i++){
+  var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},20000+i*8000);
+  try{var r=await fetch(SCRIPT_URL,{signal:ctl.signal});if(r.ok){var t=await r.text();clearTimeout(tm);var d=JSON.parse(t);try{localStorage.setItem('exam_cache_v1',JSON.stringify({t:Date.now(),d:t}))}catch(e){}return d}last='máy chủ trả lỗi'}catch(e){last=(e&&e.name==='AbortError')?'máy chủ trả lời quá chậm':'không kết nối được máy chủ'}
+  clearTimeout(tm);$('cnt').textContent='Đang tải danh sách đề, thử lại lần '+(i+2)+'/4...';await new Promise(function(res){setTimeout(res,1000+Math.random()*2000)});
+ }
+ try{var c=JSON.parse(localStorage.getItem('exam_cache_v1')||'null');if(c&&c.d){FROMCACHE='Đang dùng bản đề đã lưu trong máy lúc '+new Date(c.t).toLocaleString('vi-VN')+' (máy chủ đang chập chờn).';return JSON.parse(c.d)}}catch(e){}
+ throw new Error(last+' (có thể Google chập chờn, cô thử tải lại trang sau ít phút)');
+}
 var LOADMSG='';
 function flat(qs){var o=[],seen={};(qs||[]).forEach(function(q){if(q&&q.isDynamicConfig){(q.configs||[]).forEach(function(c){(c.pool||[]).forEach(function(x){if(x&&!seen[x.id||x.q]){seen[x.id||x.q]=1;o.push(x)}})})}else if(q){o.push(q)}});return o}
 async function loadExams(){
  var st={ex:0,raw:0,ok:0,noans:0,other:0,dyn:0};
  try{
-  var r=await fetch(SCRIPT_URL),t=await r.text(),d;
-  try{d=JSON.parse(t)}catch(e){throw new Error('Máy chủ không trả dữ liệu đúng (có thể Google Drive đầy hoặc link Apps Script sai)')}
+  var d=await getData();
   var raw=d.exams||[],m={};st.ex=raw.length;
   raw.forEach(function(ex){
    var qs=(Array.isArray(ex.questions)&&ex.questions.length)?ex.questions:jp(ex.questionsJson||ex.QuestionsJson||ex.questions);
@@ -127,7 +138,7 @@ async function loadExams(){
    m[ex.id||ex.ID]={id:ex.id||ex.ID,title:ex.title||ex.Title||'',qs:list};
   });
   EXAMS=Object.keys(m).map(function(k){return m[k]}).filter(function(e){return e.title&&e.qs.length}).reverse();
-  LOADMSG='Đã tải '+st.ex+' đề ('+st.dyn+' đề động), '+st.raw+' câu: dùng được '+st.ok+' câu trắc nghiệm'+(st.noans?', '+st.noans+' câu trắc nghiệm bị ẩn đáp án (đề kiểm tra)':'')+(st.other?', '+st.other+' câu đúng–sai/trả lời ngắn/tự luận (chưa dùng)':'')+'.';
+  LOADMSG=(FROMCACHE?FROMCACHE+'<br>':'')+'Đã tải '+st.ex+' đề ('+st.dyn+' đề động), '+st.raw+' câu: dùng được '+st.ok+' câu trắc nghiệm'+(st.noans?', '+st.noans+' câu trắc nghiệm bị ẩn đáp án (đề kiểm tra)':'')+(st.other?', '+st.other+' câu đúng–sai/trả lời ngắn/tự luận (chưa dùng)':'')+'.';
  }catch(e){EXAMS=[];LOADMSG='<b style="color:#dc2626">Chưa tải được danh sách đề: '+esc(e.message||'lỗi mạng')+'</b>';}
  fillExams();
 }
