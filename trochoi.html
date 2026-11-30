@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[tc7] Sảnh Trò Chơi Toán</title>
+<title>[tc8] Sảnh Trò Chơi Toán</title>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes:true},TeX:{extensions:["AMSmath.js","AMSsymbols.js","noUndefined.js"],Macros:{frac:["\\dfrac{#1}{#2}",2]}},"HTML-CSS":{scale:105,matchFontHeight:true,availableFonts:["TeX"],linebreaks:{automatic:false}},showProcessingMessages:false,messageStyle:"none"});
 </script>
@@ -139,9 +139,10 @@ async function loadExams(){
   });
   EXAMS=Object.keys(m).map(function(k){return m[k]}).filter(function(e){return e.title&&e.qs.length}).reverse();
   LOADMSG=(FROMCACHE?FROMCACHE+'<br>':'')+'Đã tải '+st.ex+' đề ('+st.dyn+' đề động), '+st.raw+' câu: dùng được '+st.ok+' câu trắc nghiệm'+(st.noans?', '+st.noans+' câu trắc nghiệm bị ẩn đáp án (đề kiểm tra)':'')+(st.other?', '+st.other+' câu đúng–sai/trả lời ngắn/tự luận (chưa dùng)':'')+'.';
- }catch(e){EXAMS=[];LOADMSG='<b style="color:#dc2626">Chưa tải được danh sách đề: '+esc(e.message||'lỗi mạng')+'</b>';}
+ }catch(e){EXAMS=[];LOADMSG='<b style="color:#dc2626">Chưa tải được danh sách đề: '+esc(e.message||'lỗi mạng')+'</b><br><span style="font-size:.85rem">Link máy chủ đang dùng kết thúc bằng: <b>…'+esc(SCRIPT_URL.slice(-8))+'</b>. Nếu trang chính (index) dùng link khác, cô dán link đó vào đây:</span><br><input id="su" value="'+esc(SCRIPT_URL)+'" style="padding:6px;border-radius:8px;border:2px solid #c7d2fe;width:min(100%,420px)"> <button class="btn s" onclick="useUrl()">Thử với link này</button>';}
  fillExams();
 }
+window.useUrl=function(){var u=($('su').value||'').trim();if(!/^https:\/\/script\.google\.com\//.test(u)){alert('Link phải bắt đầu bằng https://script.google.com/ và kết thúc bằng /exec');return}try{localStorage.setItem('teacher_script_url_'+TID,u);if(TID!=='trucnt')localStorage.setItem('teacher_script_url_trucnt',u)}catch(e){}SCRIPT_URL=u;FROMCACHE='';$('cnt').textContent='Đang tải...';loadExams()};
 function fillExams(){
  $('exs').innerHTML='<option value="*">🔀 Trộn tất cả đề ('+EXAMS.reduce(function(s,e){return s+e.qs.length},0)+' câu)</option>'+EXAMS.map(function(e,i){return'<option value="'+i+'">'+esc(e.title)+' ('+e.qs.length+' câu)</option>'}).join('');
  setQS();
