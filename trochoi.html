@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>[tc15] Sảnh Trò Chơi Toán</title>
+<title>[tc16] Sảnh Trò Chơi Toán</title>
 <script type="text/x-mathjax-config">
 MathJax.Hub.Config({tex2jax:{inlineMath:[['$','$'],['\\(','\\)']],processEscapes:true},TeX:{extensions:["AMSmath.js","AMSsymbols.js","noUndefined.js"],Macros:{frac:["\\dfrac{#1}{#2}",2]}},"HTML-CSS":{scale:105,matchFontHeight:true,availableFonts:["TeX"],linebreaks:{automatic:false}},showProcessingMessages:false,messageStyle:"none"});
 </script>
@@ -69,6 +69,7 @@ select{padding:9px 10px;border-radius:10px;border:2px solid #c7d2fe;font-size:.9
 .svb{margin-top:10px;font-size:.95rem}
 .ed,.lab{position:relative;max-width:760px;margin:0 auto;user-select:none;-webkit-user-select:none}.ed{touch-action:none;cursor:crosshair}
 .ed img,.lab img{width:100%;display:block;border-radius:10px;-webkit-user-drag:none;pointer-events:none}
+.ed.pad,.lab.pad{padding:0 22%;background:#fff;max-width:900px;border-radius:10px;border:1px solid #e2e8f0}
 .bxo{position:absolute;border:2px dashed #ca8a04;background:rgba(250,204,21,.3);border-radius:6px;font-weight:800;color:#713f12;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .erow{display:flex;gap:8px;align-items:center;margin:5px 0}.erow b{width:26px;height:26px;border-radius:50%;background:#facc15;color:#713f12;display:flex;align-items:center;justify-content:center;flex:none}.erow input{flex:1;max-width:340px;padding:8px;border-radius:10px;border:2px solid #c7d2fe}
 .tg{position:absolute;border:2px dashed #6366f1;background:rgba(255,255,255,.85);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#1e1b4b;font-weight:700;line-height:1.1;overflow:hidden;cursor:pointer;padding:1px}
@@ -546,12 +547,13 @@ window.labDel=function(id){
 function bxArr(m){var b=m&&m.boxes;if(!b)return[];return Array.isArray(b)?b.filter(Boolean):Object.keys(b).map(function(k){return b[k]})}
 /* ---- soạn ---- */
 window.startLabEdit=function(){
- ED={img:'',boxes:[],saved:false};show(true);
+ ED={img:'',boxes:[],saved:false,pad:true};show(true);
  $('play').innerHTML='<div class="top"><button class="btn s" onclick="home()">← Về sảnh</button><b>✏️ Soạn trò gắn nhãn hình</b></div><div class="card">'+
  '<div class="row"><div><label>Tên trò</label><input id="et" maxlength="80" placeholder="VD: Cấu tạo tế bào" style="padding:9px;border-radius:10px;border:2px solid #c7d2fe;width:240px"></div><div><label>Môn / bài (không bắt buộc)</label><input id="es" maxlength="60" placeholder="VD: Sinh 10 · Bài 7" style="padding:9px;border-radius:10px;border:2px solid #c7d2fe;width:220px"></div></div>'+
  '<p style="margin:12px 0 4px"><b>① Chọn hình</b> (ảnh chụp hoặc ảnh tải về, có thể to, trang tự nén nhỏ) <input type="file" id="ef" accept="image/*"></p><div id="eh" style="font-size:.88rem;color:#64748b"></div>'+
- '<div id="ew"></div><div id="el"></div><div style="margin-top:12px"><button class="btn" id="esv">💾 Lưu trò</button> <span id="emsg" style="font-weight:700"></span></div></div>';
+ '<label style="display:block;margin:6px 0;font-size:.9rem"><input type="checkbox" id="epad" checked> Chừa lề trắng hai bên hình để đặt ô tên (khuyên dùng)</label><div id="ew"></div><div id="el"></div><div style="margin-top:12px"><button class="btn" id="esv">💾 Lưu trò</button> <span id="emsg" style="font-weight:700"></span></div></div>';
  $('ef').onchange=edFile;$('esv').onclick=edSave;
+ $('epad').onchange=function(){if(ED.boxes.length){this.checked=ED.pad;$('emsg').style.color='#dc2626';$('emsg').textContent='Chọn lề trắng trước khi vẽ. Muốn đổi thì xóa hết các ô trước.';return}ED.pad=this.checked;if(ED.img)edImg()};
 };
 function edFile(){
  var f=this.files[0];if(!f)return;$('eh').textContent='Đang nén hình...';
@@ -565,25 +567,41 @@ function edFile(){
   im.src=rd.result};
  rd.readAsDataURL(f);
 }
+function arrowSvg(host,items){
+ var old=host.querySelector('svg.arr');if(old)old.remove();
+ var W=host.clientWidth,H=host.clientHeight;if(!W||!H)return;
+ var o='';
+ items.forEach(function(b){if(b.px==null||b.py==null)return;
+  var cx=(b.x+b.w/2)*W,cy=(b.y+b.h/2)*H,tx=b.px*W,ty=b.py*H,dx=tx-cx,dy=ty-cy,hw=b.w*W/2,hh=b.h*H/2;
+  if(Math.abs(dx)<hw&&Math.abs(dy)<hh)return;
+  var t=Math.min(Math.abs(dx)>0?hw/Math.abs(dx):1e9,Math.abs(dy)>0?hh/Math.abs(dy):1e9),sx=cx+dx*t,sy=cy+dy*t,L=Math.hypot(tx-sx,ty-sy);if(L<2)return;
+  var ux=(tx-sx)/L,uy=(ty-sy)/L,hl=Math.min(13,L),bx=tx-ux*hl,by=ty-uy*hl,c=b.c||'#dc2626';
+  o+='<line x1="'+sx.toFixed(1)+'" y1="'+sy.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'" stroke="'+c+'" stroke-width="2.5" stroke-linecap="round"/><polygon points="'+tx.toFixed(1)+','+ty.toFixed(1)+' '+(bx-uy*6).toFixed(1)+','+(by+ux*6).toFixed(1)+' '+(bx+uy*6).toFixed(1)+','+(by-ux*6).toFixed(1)+'" fill="'+c+'"/>'});
+ host.insertAdjacentHTML('beforeend','<svg class="arr" width="'+W+'" height="'+H+'" style="position:absolute;left:0;top:0;pointer-events:none">'+o+'</svg>');
+}
+function edArr(extra){var c=$('edc');if(!c)return;arrowSvg(c,ED.boxes.concat(extra?[extra]:[]))}
 function edImg(){
- $('ew').innerHTML='<p style="margin:12px 0 4px"><b>② Kéo chuột (hoặc ngón tay) trên hình để vẽ ô nhãn</b> ở từng bộ phận cần gọi tên. Vẽ sai thì bấm ✖ ở danh sách rồi vẽ lại.</p><div class="ed" id="edc"><img id="edi" src="'+ED.img+'" draggable="false"></div>';
+ $('ew').innerHTML='<p style="margin:12px 0 4px"><b>② Kéo chuột (hoặc ngón tay) từ chỗ muốn đặt tên tới bộ phận cần chỉ.</b> Ô tên vàng nằm ở chỗ cô bắt đầu kéo (nên bắt đầu ở lề trắng), mũi tên đỏ chỉ vào chỗ cô thả. Vẽ sai thì bấm ✖ ở danh sách rồi vẽ lại.</p><div class="ed'+(ED.pad?' pad':'')+'" id="edc"><img id="edi" src="'+ED.img+'" draggable="false"></div>';
  $('el').innerHTML='<p style="margin:12px 0 4px"><b>③ Gõ tên đúng cho từng ô</b></p><div id="elist"></div>';
  var edc=$('edc'),dr=null;
  function pos(e){var r=edc.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
- function rect(a,b){return{x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)}}
- function pv(r){dr.pv.style.left=r.x*100+'%';dr.pv.style.top=r.y*100+'%';dr.pv.style.width=r.w*100+'%';dr.pv.style.height=r.h*100+'%'}
- edc.onpointerdown=function(e){if(ED.saved)return;dr={a:pos(e)};dr.pv=document.createElement('div');dr.pv.className='bxo';edc.appendChild(dr.pv);pv({x:dr.a.x,y:dr.a.y,w:0,h:0});try{edc.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()};
- edc.onpointermove=function(e){if(!dr)return;pv(rect(dr.a,pos(e)))};
- function fin(e,cancel){if(!dr)return;var r=rect(dr.a,pos(e));dr.pv.remove();dr=null;if(cancel)return;
-  if(r.w>.025&&r.h>.025){if(ED.boxes.length>=12){$('emsg').style.color='#dc2626';$('emsg').textContent='Tối đa 12 ô cho một trò.';return}
-   ED.boxes.push({x:r.x,y:r.y,w:r.w,h:r.h,t:''});SFX.click();edBoxes(true)}}
+ function slot(a){var W=edc.clientWidth,H=edc.clientHeight,w=.2,h=Math.min(.12,Math.max(.045,36/H));return{x:Math.min(1-w,Math.max(0,a.x-w/2)),y:Math.min(1-h,Math.max(0,a.y-h/2)),w:w,h:h}}
+ function pv(e){var sl=slot(dr.a),t=pos(e);dr.pv.style.cssText='left:'+sl.x*100+'%;top:'+sl.y*100+'%;width:'+sl.w*100+'%;height:'+sl.h*100+'%';edArr({x:sl.x,y:sl.y,w:sl.w,h:sl.h,px:t.x,py:t.y,c:'#f59e0b'})}
+ edc.onpointerdown=function(e){if(ED.saved)return;dr={a:pos(e)};dr.pv=document.createElement('div');dr.pv.className='bxo';edc.appendChild(dr.pv);pv(e);try{edc.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()};
+ edc.onpointermove=function(e){if(dr)pv(e)};
+ function fin(e,cancel){if(!dr)return;var a=dr.a,t=pos(e),sl=slot(a),d=Math.hypot((t.x-a.x)*edc.clientWidth,(t.y-a.y)*edc.clientHeight);dr.pv.remove();dr=null;
+  if(cancel){edArr();return}
+  if(d<16){edArr();$('emsg').style.color='#dc2626';$('emsg').textContent='Cô kéo từ chỗ đặt tên (lề trắng) tới bộ phận cần chỉ nhé.';return}
+  if(ED.boxes.length>=12){edArr();$('emsg').style.color='#dc2626';$('emsg').textContent='Tối đa 12 ô cho một trò.';return}
+  $('emsg').textContent='';ED.boxes.push({x:sl.x,y:sl.y,w:sl.w,h:sl.h,px:t.x,py:t.y,t:''});SFX.click();edBoxes(true)}
  edc.onpointerup=function(e){fin(e,false)};edc.onpointercancel=function(e){fin(e,true)};
  edBoxes();
 }
 function edBoxes(focusLast){
  var edc=$('edc');[].forEach.call(edc.querySelectorAll('.bxo.k'),function(n){n.remove()});
  ED.boxes.forEach(function(b,i){var d=document.createElement('div');d.className='bxo k';d.textContent=i+1;d.style.cssText='left:'+b.x*100+'%;top:'+b.y*100+'%;width:'+b.w*100+'%;height:'+b.h*100+'%';edc.appendChild(d)});
- $('elist').innerHTML=ED.boxes.length?ED.boxes.map(function(b,i){return'<div class="erow"><b>'+(i+1)+'</b><input data-i="'+i+'" maxlength="60" value="'+String(b.t).replace(/"/g,'&quot;')+'" placeholder="Tên đúng của ô '+(i+1)+'"><button class="btn s" data-d="'+i+'" style="padding:6px 10px">✖</button></div>'}).join(''):'<div style="color:#64748b;font-size:.9rem">Chưa có ô nào. Cô kéo trên hình để vẽ ô đầu tiên.</div>';
+ edArr();
+ $('elist').innerHTML=ED.boxes.length?ED.boxes.map(function(b,i){return'<div class="erow"><b>'+(i+1)+'</b><input data-i="'+i+'" maxlength="60" value="'+String(b.t).replace(/"/g,'&quot;')+'" placeholder="Tên đúng của ô '+(i+1)+'"><button class="btn s" data-d="'+i+'" style="padding:6px 10px">✖</button></div>'}).join(''):'<div style="color:#64748b;font-size:.9rem">Chưa có ô nào. Cô kéo từ lề trắng tới bộ phận đầu tiên.</div>';
  [].forEach.call($('elist').querySelectorAll('input'),function(inp){inp.oninput=function(){ED.boxes[+inp.dataset.i].t=inp.value}});
  [].forEach.call($('elist').querySelectorAll('button'),function(bt){bt.onclick=function(){ED.boxes.splice(+bt.dataset.d,1);SFX.miss();edBoxes()}});
  if(focusLast){var ins=$('elist').querySelectorAll('input');if(ins.length)ins[ins.length-1].focus()}
@@ -603,7 +621,7 @@ function edSave(){
  var mine=Object.keys(LABS).filter(function(k){return LABS[k].owner===TID}).length;
  if(mine>=30){m.textContent='Mỗi cô tối đa 30 trò. Cô xóa bớt trò cũ rồi lưu lại.';return}
  var id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- var meta={title:t,subj:s,owner:TID,ownerName:TEACH[TID]?TEACH[TID][0]:'',n:ED.boxes.length,ts:Date.now(),boxes:ED.boxes.map(function(b,i){return{x:r4(b.x),y:r4(b.y),w:r4(b.w),h:r4(b.h),t:names[i]}})};
+ var meta={title:t,subj:s,owner:TID,ownerName:TEACH[TID]?TEACH[TID][0]:'',n:ED.boxes.length,ts:Date.now(),boxes:ED.boxes.map(function(b,i){return{x:r4(b.x),y:r4(b.y),w:r4(b.w),h:r4(b.h),px:r4(b.px),py:r4(b.py),t:names[i]}}),pad:ED.pad?1:0};
  $('esv').disabled=true;m.style.color='#475569';m.textContent='Đang lưu...';
  try{
   dbRef('trochoi_labimg/'+id).set(ED.img).then(function(){return dbRef('trochoi_labels/'+id).set(meta)}).then(function(){
@@ -621,7 +639,7 @@ window.startLab=function(id){
 function labGo(id){
  var m=LABS[id],bx=bxArr(m);if(!bx.length){$('lbw').textContent='Trò này chưa có ô nào.';return}
  LB={id:id,bx:bx,place:bx.map(function(){return-1}),sel:-1,checks:0,done:false,mark:null,order:shuf(bx.map(function(_,i){return i}))};
- $('lbw').innerHTML='<div style="margin-bottom:8px;color:#475569;font-size:.92rem">Kéo thẻ tên vào đúng ô trên hình (hoặc bấm thẻ rồi bấm ô). Bấm vào ô đã điền để lấy thẻ ra.</div><div class="lab" id="lbi"><img src="'+LABIMG[id]+'" draggable="false">'+bx.map(function(b,i){return'<div class="tg" data-i="'+i+'" style="left:'+b.x*100+'%;top:'+b.y*100+'%;width:'+b.w*100+'%;height:'+b.h*100+'%"></div>'}).join('')+'</div><div class="pool" id="lbp"></div><div class="row" style="margin-top:10px"><button class="btn" id="lbc">✔ Kiểm tra</button><button class="btn s" id="lbr">↺ Làm lại</button><span id="lbm" style="font-weight:700"></span></div><div id="svbox"></div>';
+ $('lbw').innerHTML='<div style="margin-bottom:8px;color:#475569;font-size:.92rem">Kéo thẻ tên vào đúng ô trên hình (hoặc bấm thẻ rồi bấm ô). Bấm vào ô đã điền để lấy thẻ ra.</div><div class="lab'+(m.pad?' pad':'')+'" id="lbi"><img src="'+LABIMG[id]+'" draggable="false">'+bx.map(function(b,i){return'<div class="tg" data-i="'+i+'" style="left:'+b.x*100+'%;top:'+b.y*100+'%;width:'+b.w*100+'%;height:'+b.h*100+'%"></div>'}).join('')+'</div><div class="pool" id="lbp"></div><div class="row" style="margin-top:10px"><button class="btn" id="lbc">✔ Kiểm tra</button><button class="btn s" id="lbr">↺ Làm lại</button><span id="lbm" style="font-weight:700"></span></div><div id="svbox"></div>';
  $('lbi').onclick=function(e){var t=e.target.closest('.tg');if(!t||LB.done)return;var b=+t.dataset.i;
   if(LB.sel>=0)labPut(b,LB.sel);else if(LB.place[b]>=0){LB.place[b]=-1;LB.mark=null;SFX.click();labDraw()}};
  var pool=$('lbp');
@@ -642,9 +660,10 @@ function labDraw(){
   t.textContent=p>=0?LB.bx[p].t:(b+1);t.style.opacity=p>=0?1:.7;
   t.className='tg'+(LB.mark?(LB.mark[b]?' right':' wrong'):'')+(LB.sel>=0&&p<0?' hot':'');
   var h=t.clientHeight||30;t.style.fontSize=(p>=0?Math.max(8,Math.min(15,h*.42)):Math.max(9,Math.min(16,h*.5)))+'px'});
+ arrowSvg($('lbi'),LB.bx.map(function(b,i){return{x:b.x,y:b.y,w:b.w,h:b.h,px:b.px,py:b.py,c:LB.mark?(LB.mark[i]?'#16a34a':'#dc2626'):'#dc2626'}}));
  $('lbp').innerHTML=LB.order.filter(function(i){return !placed[i]}).map(function(i){return'<span class="ch'+(LB.sel===i?' sel':'')+'" data-i="'+i+'">'+esc(LB.bx[i].t)+'</span>'}).join('')||'<span style="color:#64748b">Đã đặt hết thẻ. Bấm Kiểm tra nhé!</span>';
 }
-window.addEventListener('resize',function(){labDraw()});
+window.addEventListener('resize',function(){labDraw();if(ED&&$('edc'))edArr()});
 function labCheck(){
  if(LB.done)return;var m=$('lbm'),n=LB.bx.length;
  if(LB.place.some(function(p){return p<0})){m.style.color='#dc2626';m.textContent='Em đặt hết thẻ vào ô rồi mới kiểm tra nhé.';SFX.miss();return}
