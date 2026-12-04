@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v354] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v355] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15179,6 +15179,7 @@ window.aiLayout = function () {
     function show(on) {
         ['tab-add-sample', 'tab-add-gen'].forEach(function (id) { var b = document.getElementById(id); if (b) b.style.display = on ? '' : 'none'; });
         var lk = document.getElementById('dev-lock-btn'); if (lk) lk.textContent = on ? '🔓 Khóa lại các chức năng đang soạn' : '🔒 Chức năng đang soạn (cần mật khẩu)';
+        try { window.dispatchEvent(new Event('devlockchange')); } catch (e) { }
     }
     function unlocked() { try { return localStorage.getItem(KEY) === HASH; } catch (e) { return false; } }
     function init() {
@@ -15193,6 +15194,78 @@ window.aiLayout = function () {
         show(unlocked());
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="dang-rieng-v355">
+/* v355: DẠNG RIÊNG — nạp file dang_rieng.js từ máy cô (không nằm trên GitHub), chỉ hiện khi cô đã mở khóa bằng mật khẩu.
+   Dạng riêng được nhớ trong trình duyệt của máy này; khóa lại thì dạng riêng biến khỏi danh sách; giáo viên khác không thấy. */
+(function () {
+    var HASH = '119e46684dd11c759f7eec96b808ea3653cea2e6a585d6a63c473757c743ce58', KEY = 'portal_dev_unlock_h', STO = 'portal_dang_rieng_v1';
+    var PR = [], $ = function (i) { return document.getElementById(i); };
+    function unlocked() { try { return localStorage.getItem(KEY) === HASH; } catch (e) { return false; } }
+    function stored() { try { var s = localStorage.getItem(STO); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+    function refresh() { try { if (window.gnInit) window.gnInit(); } catch (e) { } try { if (window.gsInit) window.gsInit(); } catch (e) { } }
+    function unload() {
+        var Q = window.QGEN; if (!Q) return;
+        PR.forEach(function (p) { var a = Q[p[0]], i = a ? a.indexOf(p[1]) : -1; if (i >= 0) a.splice(i, 1); });
+        PR = [];
+    }
+    function run(text) {
+        var Q = window.QGEN; if (!Q) throw new Error('Chưa tải được kho dạng (dang.js).');
+        var old = PR.slice(); unload();
+        var K = ['GEN', 'TF', 'ES'], n0 = K.map(function (k) { return (Q[k] || []).length; });
+        try { (0, eval)(text); } catch (e) { unload(); old.forEach(function (p) { if (Q[p[0]]) Q[p[0]].push(p[1]); }); PR = old; throw e; }
+        K.forEach(function (k, i) { (Q[k] || []).slice(n0[i]).forEach(function (o) { PR.push([k, o]); }); });
+        refresh();
+        return PR.length;
+    }
+    function status(msg, bad) {
+        var s = $('dr-st'); if (!s) return;
+        var d = stored();
+        s.style.color = bad ? '#dc2626' : '#475569';
+        s.textContent = msg || (PR.length ? ('Đang dùng ' + PR.length + ' dạng riêng' + (d && d.name ? ' (' + d.name + ')' : '') + '.') : (d ? 'Đã nhớ file nhưng chưa nạp.' : 'Chưa nạp file nào.'));
+    }
+    function build() {
+        if ($('dang-rieng-box')) return;
+        var lk = $('dev-lock-btn'); if (!lk) return;
+        var b = document.createElement('div'); b.id = 'dang-rieng-box';
+        b.style.cssText = 'display:none;margin:0 0 10px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc;font-size:.85rem;color:#334155';
+        b.innerHTML = '<b>🔒 Dạng riêng</b> (chỉ máy này, giáo viên khác không thấy) &nbsp; <button type="button" id="dr-load" class="btn-start" style="padding:3px 10px;font-size:.8rem">📂 Nạp file dang_rieng.js</button> <button type="button" id="dr-del" class="btn-start" style="padding:3px 10px;font-size:.8rem;background:#64748b">🗑 Gỡ khỏi máy này</button> <span id="dr-st"></span><input type="file" id="dr-file" accept=".js,.txt" style="display:none">';
+        lk.insertAdjacentElement('afterend', b);
+        $('dr-load').onclick = function () { $('dr-file').click(); };
+        $('dr-file').onchange = function () {
+            var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+            if (f.size > 3000000) { status('File quá lớn (trên 3 MB).', true); return; }
+            var rd = new FileReader();
+            rd.onerror = function () { status('Không đọc được file.', true); };
+            rd.onload = function () {
+                var text = String(rd.result || '');
+                try { var n = run(text); } catch (e) { status('File lỗi, chưa nạp: ' + (e && e.message ? e.message : e), true); return; }
+                var kept = true;
+                try { localStorage.setItem(STO, JSON.stringify({ t: text, ts: Date.now(), name: f.name })); } catch (e) { kept = false; }
+                status(n ? ('✅ Đã nạp ' + n + ' dạng riêng.' + (kept ? ' Máy nhớ, lần sau tự có.' : ' File lớn nên chỉ dùng lần này, lần sau cô nạp lại.')) : 'File chạy được nhưng không thêm dạng nào. Cô kiểm tra lại file.', !n);
+            };
+            rd.readAsText(f, 'utf-8');
+        };
+        $('dr-del').onclick = function () {
+            if (!confirm('Gỡ dạng riêng khỏi máy này? (File gốc trên máy cô không bị xóa.)')) return;
+            unload(); try { localStorage.removeItem(STO); } catch (e) { } refresh(); status('Đã gỡ.');
+        };
+    }
+    function apply() {
+        build();
+        var box = $('dang-rieng-box');
+        if (unlocked()) {
+            if (box) box.style.display = 'block';
+            var d = stored(); if (d && d.t && !PR.length) { try { run(d.t); } catch (e) { status('Dạng riêng đã nhớ bị lỗi: ' + (e && e.message ? e.message : e), true); return; } }
+            status();
+        } else {
+            if (box) box.style.display = 'none';
+            unload(); refresh();
+        }
+    }
+    window.addEventListener('devlockchange', apply);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();
 </script>
 <script id="vivid-v159">
