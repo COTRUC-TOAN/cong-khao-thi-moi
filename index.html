@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v353] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v354] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1284,6 +1284,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                             <button class="btn-t-tab" id="tab-add-img" onclick="switchAddMethod('img')"><span class="ac-ic">📷</span><span class="ac-tx"><b>C. Từ ảnh chụp đề</b><small>Chụp hoặc tải ảnh đề giấy lên, máy đọc chữ và công thức thành câu hỏi.</small></span></button>
                             <button class="btn-t-tab" id="tab-add-bank" onclick="switchAddMethod('bank')"><span class="ac-ic">🏦</span><span class="ac-tx"><b>D. Chọn từ ngân hàng câu hỏi</b><small>Chọn các câu cô đã lưu từ trước, lọc theo khối, bài, mức độ.</small></span></button>
                             <button class="btn-t-tab" id="tab-add-matrix" onclick="switchAddMethod('matrix')"><span class="ac-ic">🎲</span><span class="ac-tx"><b>E. Đề trộn ngẫu nhiên (đề động)</b><small>Mỗi học sinh nhận một đề khác nhau, máy trộn từ các nhóm câu cô chọn.</small></span></button>
+                            <button class="btn-t-tab" id="tab-add-one" onclick="switchAddMethod('one')"><span class="ac-ic">✍️</span><span class="ac-tx"><b>Gõ từng câu</b><small>Thêm lẻ một câu trắc nghiệm, đúng/sai hoặc trả lời ngắn: gõ đề, phương án, chọn đáp án.</small></span></button>
                             <button class="btn-t-tab" id="tab-add-sample" onclick="switchAddMethod('sample')" style="display:none"><span class="ac-ic">🧪</span><span class="ac-tx"><b>G. Từ câu mẫu (web + AI)</b><small>Đang soạn.</small></span></button>
                             <button class="btn-t-tab" id="tab-add-gen" style="display:none" onclick="switchAddMethod('gen')"><span class="ac-ic">✨</span><span class="ac-tx"><b>F. Tạo câu tương tự</b><small>Đang soạn.</small></span></button>
                         </div>
@@ -1469,6 +1470,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                         </div>
 
                         <div id="add-method-gen" style="display: none;"></div>
+                        <div id="add-method-one" style="display: none;"></div>
                         <div id="add-method-sample" style="display: none;"></div>
                         <!-- 3. MA TRẬN TỪNG BÀI -->
                         <div id="add-method-matrix" style="display: none;">
@@ -3655,7 +3657,7 @@ const idInput = document.getElementById('new-exam-id'); if (idInput && !idInput.
                 ai: 'Cách B: AI soạn đề theo bảng ma trận. Đề AI soạn xong hiện ở khung "Các câu đã tách" bên dưới. Muốn sửa chữ trực tiếp, cô chọn cách A (nội dung vẫn còn nguyên trong khung dán).',
                 img: 'Cách C: chụp ảnh đề cho AI đọc. Đề đọc xong hiện ở khung "Các câu đã tách" bên dưới. Muốn sửa chữ trực tiếp, cô chọn cách A (nội dung vẫn còn nguyên trong khung dán).'
             };
-            ['paste', 'ai', 'img', 'bank', 'matrix', 'gen', 'sample'].forEach(m => {
+            ['paste', 'ai', 'img', 'bank', 'matrix', 'gen', 'sample', 'one'].forEach(m => {
                 const t = document.getElementById(`tab-add-${m}`); if (t) t.classList.toggle('active', m === method);
             });
             const inPaste = (method === 'paste' || method === 'ai' || method === 'img');
@@ -3665,6 +3667,7 @@ const idInput = document.getElementById('new-exam-id'); if (idInput && !idInput.
             document.getElementById('add-method-bank').style.display = method === 'bank' ? 'block' : 'none';
             document.getElementById('add-method-matrix').style.display = method === 'matrix' ? 'block' : 'none';
             { const gp = document.getElementById('add-method-gen'); if (gp) { gp.style.display = method === 'gen' ? 'block' : 'none'; if (method === 'gen' && window.gnInit) window.gnInit(); } }
+            { const op = document.getElementById('add-method-one'); if (op) { op.style.display = method === 'one' ? 'block' : 'none'; if (method === 'one' && window.oneInit) window.oneInit(); } }
             { const sp = document.getElementById('add-method-sample'); if (sp) { sp.style.display = method === 'sample' ? 'block' : 'none'; if (method === 'sample' && window.gsInit) window.gsInit(); } }
             const hint = document.getElementById('m-hint');
             if (hint) { hint.style.display = HINTS[method] ? 'block' : 'none'; hint.textContent = HINTS[method] || ''; }
@@ -14828,6 +14831,119 @@ window.aiLayout = function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<script>
+/* v354: THÊM TỪNG CÂU (trắc nghiệm / đúng-sai / trả lời ngắn) vào đề đang soạn hoặc ngân hàng */
+(function () {
+    var $ = function (i) { return document.getElementById(i); };
+    var S = { type: 'MCQ', opts: ['', '', '', ''], ans: -1, tf: ['', '', '', ''], tfa: [null, null, null, null], sa: '' };
+    var LV = [['NB', 'Nhận biết'], ['TH', 'Thông hiểu'], ['VD', 'Vận dụng'], ['VDC', 'Vận dụng cao']];
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function hh(s) { return esc(String(s || '').trim()).replace(/\n/g, '<br>'); }
+    function say(t, ok) { var m = $('one-msg'); if (m) { m.style.color = ok ? '#15803d' : '#dc2626'; m.textContent = t; } }
+    function build() {
+        var host = $('add-method-one'); if (!host || host.dataset.b) return; host.dataset.b = 1;
+        var gr = ($('new-exam-grade') && $('new-exam-grade').value) || '12';
+        host.innerHTML = '<div style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;padding:12px">' +
+            '<div style="font-size:.88rem;color:#475569;margin-bottom:8px">Gõ <b>từng câu một</b> rồi bấm "Thêm vào đề đang soạn". Công thức viết trong dấu $...$ (ví dụ $x^2-3x+2=0$). Muốn xuống dòng cứ bấm Enter. Câu thêm vào nằm chung danh sách "Đã chọn" bên dưới với các câu khác.</div>' +
+            '<div id="one-types" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+            '<button type="button" class="btn-start" data-t="MCQ" onclick="oneType(\'MCQ\')">Trắc nghiệm A B C D</button>' +
+            '<button type="button" class="btn-start" data-t="TF" onclick="oneType(\'TF\')">Đúng / Sai (4 ý a b c d)</button>' +
+            '<button type="button" class="btn-start" data-t="SA" onclick="oneType(\'SA\')">Trả lời ngắn</button></div>' +
+            '<textarea id="one-stem" class="form-input" rows="3" placeholder="Nội dung câu hỏi (đề bài)" style="width:100%;margin-bottom:8px" oninput="onePrev()"></textarea>' +
+            '<div id="one-body"></div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0">' +
+            '<select class="form-input" id="one-level">' + LV.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === 'TH' ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '</select>' +
+            '<select class="form-input" id="one-grade"><option value="12">Khối 12</option><option value="11">Khối 11</option><option value="10">Khối 10</option></select>' +
+            '<select class="form-input" id="one-topic"></select></div>' +
+            '<textarea id="one-exp" class="form-input" rows="2" placeholder="Lời giải (không bắt buộc)" style="width:100%" oninput="onePrev()"></textarea>' +
+            '<div style="font-weight:700;margin:10px 0 4px;color:#166534">Xem trước câu</div><div id="one-prev" style="background:#fff;border:1px dashed #86efac;border-radius:10px;padding:10px;min-height:44px"></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">' +
+            '<button type="button" class="btn-start" style="background:#059669" onclick="oneAdd(0)">➕ Thêm vào đề đang soạn</button>' +
+            '<button type="button" class="btn-start" style="background:#7c3aed" onclick="oneAdd(1)">💾 Lưu vào Ngân hàng</button>' +
+            '<b id="one-msg"></b></div></div>';
+        $('one-grade').value = gr;
+        $('one-grade').onchange = fill;
+        paint(); body(); fill(); prev();
+    }
+    function fill() {
+        var sel = $('one-topic'); if (!sel) return; var old = sel.value, tl = [];
+        try { tl = getTopicsForGrade($('one-grade').value); } catch (e) { }
+        var ph = '(chưa chọn bài) - chỉ hiện bài của Lớp ' + $('one-grade').value;
+        sel.innerHTML = '<option value="">' + ph + '</option>' + tl.map(function (t) { return t.id ? '<option value="' + t.id + '">' + String(t.name).replace(/</g, '&lt;') + '</option>' : ''; }).join('');
+        if (old && Array.prototype.some.call(sel.options, function (o) { return o.value === old; })) sel.value = old;
+        try { topicPicker(sel, tl, ph); } catch (e) { }
+    }
+    function paint() {
+        [].forEach.call($('one-types').querySelectorAll('button'), function (b) { var on = b.dataset.t === S.type; b.style.opacity = on ? '1' : '.5'; b.style.boxShadow = on ? '0 0 0 3px #facc15' : 'none'; });
+    }
+    function body() {
+        var h = '', L = 'ABCD', l = 'abcd';
+        if (S.type === 'MCQ') {
+            h = '<div style="font-size:.85rem;color:#64748b;margin-bottom:4px">Gõ 4 phương án và <b>chọn vòng tròn ở phương án đúng</b>.</div>' +
+                S.opts.map(function (o, i) { return '<div style="display:grid;grid-template-columns:70px 1fr;gap:6px;margin-bottom:6px;align-items:start"><label style="padding-top:8px;font-weight:700;white-space:nowrap"><input type="radio" name="one-ans" ' + (S.ans === i ? 'checked' : '') + ' onchange="oneSet(\'ans\',' + i + ')"> ' + L[i] + '</label><textarea class="form-input" rows="1" placeholder="Phương án ' + L[i] + '" oninput="oneSet(\'opt\',' + i + ',this.value)">' + esc(o) + '</textarea></div>'; }).join('');
+        } else if (S.type === 'TF') {
+            h = '<div style="font-size:.85rem;color:#64748b;margin-bottom:4px">Gõ 4 ý a, b, c, d và chọn <b>Đúng</b> hoặc <b>Sai</b> cho từng ý.</div>' +
+                S.tf.map(function (o, i) { return '<div style="display:grid;grid-template-columns:30px 1fr 150px;gap:6px;margin-bottom:6px;align-items:start"><b style="padding-top:8px">' + l[i] + ')</b><textarea class="form-input" rows="1" placeholder="Ý ' + l[i] + '" oninput="oneSet(\'tf\',' + i + ',this.value)">' + esc(o) + '</textarea><span style="padding-top:8px;white-space:nowrap"><label><input type="radio" name="one-tf' + i + '" ' + (S.tfa[i] === 'D' ? 'checked' : '') + ' onchange="oneSet(\'tfa\',' + i + ',\'D\')"> Đúng</label> &nbsp; <label><input type="radio" name="one-tf' + i + '" ' + (S.tfa[i] === 'S' ? 'checked' : '') + ' onchange="oneSet(\'tfa\',' + i + ',\'S\')"> Sai</label></span></div>'; }).join('');
+        } else {
+            h = '<div style="display:grid;grid-template-columns:90px 1fr;gap:6px;align-items:center"><b>Đáp số:</b><input class="form-input" value="' + esc(S.sa).replace(/"/g, '&quot;') + '" placeholder="Ví dụ 12 hoặc -3,5" oninput="oneSet(\'sa\',0,this.value)"></div>';
+        }
+        $('one-body').innerHTML = h;
+    }
+    function prev() {
+        var p = $('one-prev'); if (!p) return;
+        var st = hh($('one-stem').value), h = st ? '<div>' + st + '</div>' : '<i style="color:#94a3b8">Câu hỏi hiện ở đây khi cô gõ.</i>';
+        if (S.type === 'MCQ') h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px">' + S.opts.map(function (o, i) { return o.trim() ? '<div' + (S.ans === i ? ' style="color:#15803d;font-weight:700"' : '') + '>' + 'ABCD'[i] + '. ' + hh(o) + (S.ans === i ? ' ✔' : '') + '</div>' : ''; }).join('') + '</div>';
+        else if (S.type === 'TF') h += S.tf.map(function (o, i) { return o.trim() ? '<div style="margin-top:3px">' + 'abcd'[i] + ') ' + hh(o) + (S.tfa[i] ? ' <b style="color:' + (S.tfa[i] === 'D' ? '#15803d' : '#dc2626') + '">[' + (S.tfa[i] === 'D' ? 'Đúng' : 'Sai') + ']</b>' : '') + '</div>' : ''; }).join('');
+        else if (S.sa.trim()) h += '<div style="margin-top:6px;color:#15803d;font-weight:700">Đáp số: ' + hh(S.sa) + '</div>';
+        var ex = ($('one-exp').value || '').trim(); if (ex) h += '<div style="margin-top:8px;background:#f0fdf4;border-left:3px solid #16a34a;padding:6px;font-size:.92rem"><b>Lời giải:</b> ' + hh(ex) + '</div>';
+        p.innerHTML = h; try { renderMath(p); } catch (e) { }
+    }
+    window.oneType = function (t) { S.type = t; say('', true); paint(); body(); prev(); };
+    window.onePrev = prev;
+    window.oneSet = function (k, i, v) {
+        if (k === 'ans') S.ans = i; else if (k === 'opt') S.opts[i] = v; else if (k === 'tf') S.tf[i] = v; else if (k === 'tfa') S.tfa[i] = v; else if (k === 'sa') S.sa = v;
+        prev();
+    };
+    window.oneInit = function () { build(); fill(); };
+    function make() {
+        var stem = $('one-stem').value.trim();
+        if (!stem) { say('Cô chưa nhập nội dung câu hỏi.'); return null; }
+        var grade = $('one-grade').value, topic = $('one-topic').value, safe = (topic || 'Chung').replace(/[^a-zA-Z0-9-_]/g, '_');
+        var q = { id: 'CH' + grade + '_' + safe + '_' + __uid() + '_G', grade: grade, topic: topic, level: $('one-level').value, type: S.type, q: hh(stem), explanation: hh($('one-exp').value) };
+        if (S.type === 'MCQ') {
+            for (var i = 0; i < 4; i++) if (!S.opts[i].trim()) { say('Phương án ' + 'ABCD'[i] + ' còn trống.'); return null; }
+            if (S.ans < 0) { say('Cô chọn phương án đúng (vòng tròn bên trái).'); return null; }
+            q.options = S.opts.map(hh); q.ans = 'ABCD'[S.ans]; q.ansOptions = [];
+        } else if (S.type === 'TF') {
+            for (var j = 0; j < 4; j++) { if (!S.tf[j].trim()) { say('Ý ' + 'abcd'[j] + ') còn trống.'); return null; } if (!S.tfa[j]) { say('Cô chọn Đúng hoặc Sai cho ý ' + 'abcd'[j] + ').'); return null; } }
+            q.options = S.tf.map(hh); q.ans = S.tfa.join(''); q.ansOptions = S.tfa.slice();
+        } else {
+            if (!S.sa.trim()) { say('Cô chưa nhập đáp số.'); return null; }
+            q.options = ['', '', '', '']; q.ans = S.sa.trim(); q.ansOptions = [];
+        }
+        return q;
+    }
+    function clear() {
+        $('one-stem').value = ''; $('one-exp').value = '';
+        S.opts = ['', '', '', '']; S.ans = -1; S.tf = ['', '', '', '']; S.tfa = [null, null, null, null]; S.sa = '';
+        body(); prev();
+    }
+    window.oneAdd = async function (toBank) {
+        var q = make(); if (!q) return;
+        if (!toBank) {
+            if (selectedQuestions.length === 1 && selectedQuestions[0].isDynamicConfig) { say('Đề đang là đề ma trận động, không thêm câu lẻ được.'); return; }
+            selectedQuestions = selectedQuestions.concat([q]); updateSelectedItemsDisplay();
+            say('✅ Đã thêm câu thứ ' + selectedQuestions.length + ' vào đề. Cô gõ tiếp câu sau, hoặc xem danh sách "Đã chọn" bên dưới.', true); clear(); return;
+        }
+        say('Đang lưu vào Ngân hàng...', true);
+        try {
+            var r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'add_question', password: teacherPassAuth, question: fixBankGrade(q) }) }); var j = await r.json();
+            if (j && j.status === 'success') { say('🎉 Đã lưu vào Ngân hàng.', true); try { loadQuestionBank(); } catch (e) { } clear(); } else say('Chưa lưu được: ' + ((j && (j.message || j.error)) || ''));
+        } catch (e) { say('Không kết nối được máy chủ.'); }
+    };
+})();
+</script>
+
 
 <script>
 (function () {
