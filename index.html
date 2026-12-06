@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v355] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v360] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1038,6 +1038,64 @@ table.tel-tb tbody tr:hover,#teacher-view #sec-t-scores tbody tr:hover{ backgrou
 #portal-view .topic-item{ color:#33415c !important; }
 body .exam-card{ border:1px solid var(--a-line) !important; }
 </style>
+<style id="ui-v356">
+/* (v356) Mức 1 cải tiến trình bày: chỉ đổi giao diện, không đổi chức năng */
+/* 1. Nút chỉnh màu: thu nhỏ thành chấm tròn, không che chữ; rê chuột mới hiện tên */
+#vivid-btn{padding:0 !important;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px !important;opacity:.55;transition:opacity .15s,width .15s;overflow:hidden;white-space:nowrap}
+#vivid-btn:hover,#vivid-btn:focus{opacity:1;width:auto;padding:0 12px !important}
+#vivid-btn:hover::after,#vivid-btn:focus::after{content:" " attr(data-n);font-size:12px;font-weight:700}
+@media print{#vivid-btn{display:none !important}}
+/* 2. Bước 3: bỏ chữ A/B/C ở góc thẻ (trùng với A–E của Bước 2); biểu tượng và tiêu đề đã đủ phân biệt */
+.s3num{display:none !important}
+/* 3. Điện thoại: thanh bước dính trên cùng, gọn một hàng */
+@media (max-width:900px){
+ #sec-t-creator .step-bar{position:sticky !important;top:0 !important;z-index:60;flex-wrap:nowrap;gap:4px;padding:4px 6px;width:100%;box-shadow:0 4px 10px rgba(30,58,138,.18);overflow:hidden}
+ #sec-t-creator .step-bar .step-arrow{display:none}
+ #sec-t-creator .step-bar{justify-content:stretch !important}
+ #sec-t-creator .step-bar button{font-size:.72rem;padding:4px 4px !important;white-space:normal !important;line-height:1.15;text-align:left;flex:1 1 0;min-width:0;justify-content:center;gap:3px;overflow:hidden}
+ #sec-t-creator .step-bar button b{width:18px;height:18px;font-size:.72rem}
+}
+
+/* (v357) Bước 1 / Bước 2 gọn hơn */
+#teacher-view .add-cards > .ac-group{grid-column:1/-1;font-weight:800;font-size:.92rem;color:#1e3a8a;margin:6px 0 0;padding:0 2px}
+#teacher-view .add-cards > .ac-group:first-child{margin-top:0}
+#exam-more-v357 > summary::-webkit-details-marker{display:none}
+#exam-more-v357 > summary::before{content:"▸ ";color:#1e3a8a}
+#exam-more-v357[open] > summary::before{content:"▾ "}
+@media (max-width:900px){#exam-more-state{display:block;font-size:.8rem}}
+#exam-more-v357 > div{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:16px}
+
+/* (v358) Menu giáo viên: việc hằng ngày ở trên, công cụ ở dưới */
+#teacher-view > .teacher-nav > .tn-title:not(.tn-grp){order:0}
+#btn-t-creator{order:1}#btn-t-exams{order:2}#btn-t-qll{order:3}#btn-t-scores{order:4}
+#tn-grp-tools{order:5;margin-top:6px}
+#btn-t-room{order:6}#btn-t-soi{order:7}
+#teacher-view > .teacher-nav > .tn-sep{order:8}#btn-t-pass{order:9}
+
+/* (v358) Điện thoại: sau "Phân tích đề" khung bị nới rộng làm trang trượt ngang; ép khung giữ đúng bề rộng, nội dung rộng thì cuộn trong khung */
+#sec-t-creator,#sec-t-creator .creator-container,#sec-t-creator .creator-card{min-width:0 !important;max-width:100%}
+#direct-preview-box{max-width:100%;overflow-x:auto}
+
+/* (v360) Nút "❓ Hướng dẫn" ở mỗi chức năng của giáo viên */
+.hp-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.hp-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #1e3a8a;background:#eff6ff;color:#1e3a8a;font-weight:700;font-size:.9rem;border-radius:999px;padding:7px 14px;cursor:pointer;font-family:inherit}
+.hp-btn:hover{background:#1e3a8a;color:#fff}
+#hp-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+#hp-modal.on{display:flex}
+#hp-card{background:#fff;border-radius:16px;max-width:760px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+#hp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:14px 18px}
+#hp-head h3{margin:0;font-size:1.1rem}
+#hp-x{border:0;background:rgba(255,255,255,.2);color:#fff;font-size:1.1rem;width:34px;height:34px;border-radius:50%;cursor:pointer}
+#hp-body{padding:14px 18px 20px;max-height:78vh;overflow:auto;line-height:1.55;color:#1e293b;font-size:.95rem}
+#hp-body p{margin:6px 0 10px}
+#hp-body details{border:1px solid #e2e8f0;border-radius:10px;margin:8px 0;background:#f8fafc}
+#hp-body summary{cursor:pointer;font-weight:800;padding:10px 12px;color:#1e3a8a}
+#hp-body details > div{padding:0 14px 10px}
+#hp-body ul,#hp-body ol{margin:4px 0 6px;padding-left:22px}
+#hp-body li{margin:3px 0}
+#hp-body .hp-tip{background:#fef9c3;border-left:4px solid #eab308;padding:8px 12px;border-radius:6px;margin:8px 0}
+@media print{.hp-bar,#hp-modal{display:none !important}}
+</style>
 </head>
 <body>
 
@@ -1129,11 +1187,12 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                 <div class="tn-title">MENU GIÁO VIÊN</div>
                 <button class="btn-t-tab" id="btn-t-creator" onclick="switchTeacherTab('creator')"><span class="tn-ic">📝</span><span class="tn-tx"><b>Soạn đề mới</b><small>Dán đề, nhờ AI soạn, chọn từ ngân hàng, in giấy</small></span></button>
                 <button class="btn-t-tab" id="btn-t-exams" onclick="switchTeacherTab('exams')"><span class="tn-ic">📚</span><span class="tn-tx"><b>Đề của tôi</b><small>Xem, sửa, mở hoặc đóng các đề đã đăng</small></span></button>
+                <div class="tn-title tn-grp" id="tn-grp-tools">CÔNG CỤ</div>
                 <button class="btn-t-tab" id="btn-t-room" onclick="switchTeacherTab('room')"><span class="tn-ic">🏫</span><span class="tn-tx"><b>Phòng dạy</b><small>Bảng viết, vẽ hình khi dạy</small></span></button>
                 <button class="btn-t-tab active" id="btn-t-scores" onclick="switchTeacherTab('scores')"><span class="tn-ic">📊</span><span class="tn-tx"><b>Sổ điểm</b><small>Xem điểm học sinh, xuất Excel</small></span></button>
-                <button type="button" class="btn-t-tab" onclick="soiOpen()"><span class="tn-ic">🔎</span><span class="tn-tx"><b>Soi chấm điểm</b><small>Kiểm tra vì sao một em bị chấm sai</small></span></button>
+                <button type="button" class="btn-t-tab" id="btn-t-soi" onclick="soiOpen()"><span class="tn-ic">🔎</span><span class="tn-tx"><b>Soi chấm điểm</b><small>Kiểm tra vì sao một em bị chấm sai</small></span></button>
                 <div class="tn-sep"></div>
-                <button type="button" class="btn-t-tab" onclick="openChangePassModal()"><span class="tn-ic">🔑</span><span class="tn-tx"><b>Đổi mật khẩu</b></span></button>
+                <button type="button" class="btn-t-tab" id="btn-t-pass" onclick="openChangePassModal()"><span class="tn-ic">🔑</span><span class="tn-tx"><b>Đổi mật khẩu</b></span></button>
             </div>
 
             <!-- HỘP THOẠI ĐỔI MẬT KHẨU -->
@@ -1254,7 +1313,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                             <div class="form-row"><label>Chế Độ:</label><select class="form-input" id="new-exam-mode" onchange="toggleExamPasswordField()"><option value="LUYENTAP">🟢 Luyện Tập</option><option value="KIEMTRA">🔴 Kiểm Tra (Bảo Mật Cao)</option><option value="BAIGIANG">📘 Bài Giảng</option><option value="KAHOOT">⚡ Đấu Trường Kahoot</option><option value="KHAOSAT">📊 Khảo Sát Ý Kiến</option></select></div>
                         </div>
                             <div class="form-row"><label>Thời Gian (Phút):</label><input type="number" class="form-input" id="new-exam-time" value="45"></div>
-                       <div class="form-row"><label>Số lần làm tối đa (0 = Không giới hạn):</label><input type="number" class="form-input" id="new-exam-max-attempts" value="1" min="0" placeholder="VD: 1, 2, 3..."></div>   
+                          
                         
                         <div id="lecture-fields" style="display: none; background: #f8fafc; border: 2px dashed #cbd5e1; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
                             <h4 style="margin-top: 0; color: #0f172a; margin-bottom: 10px;"><i class="fa-solid fa-photo-film"></i> Thông tin Bài giảng & Tài liệu</h4>
@@ -1270,8 +1329,16 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                         </div>
 
                         <div class="form-row" id="exam-password-row" style="display: none;"><label style="color:#dc2626;">🔑 Mật Khẩu Phòng Thi:</label><input type="text" class="form-input" id="new-exam-pass" placeholder="Mật khẩu đề thi..."></div>
+                        <details id="exam-more-v357" style="margin:6px 0 12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;padding:0">
+                            <summary id="exam-more-sum" style="cursor:pointer;padding:10px 12px;font-weight:700;color:#334155;list-style:none">⚙️ Cài đặt thêm: số lần làm, giờ mở, hạn đóng <span id="exam-more-state" style="font-weight:500;color:#64748b"></span></summary>
+                            <div style="padding:4px 12px 10px">
+                        <div class="form-row"><label>Số lần làm tối đa (0 = Không giới hạn):</label><input type="number" class="form-input" id="new-exam-max-attempts" value="1" min="0" placeholder="VD: 1, 2, 3..."></div>
                         <div class="form-row"><label style="color:#16a34a;">🟢 Thời gian BẮT ĐẦU mở đề:</label><input type="datetime-local" class="form-input" id="new-exam-start-time"></div>
                         <div class="form-row"><label style="color:#dc2626;">🔴 Thời hạn ĐÓNG đề (Deadline):</label><input type="datetime-local" class="form-input" id="new-exam-deadline"></div>
+                            </div>
+                        </details>
+                        
+                        
 
                     </div>
 
@@ -1279,14 +1346,16 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                         <h3 style="color: #059669; margin-bottom: 14px;"><i class="fa-solid fa-layer-group"></i> Bước 2: Nhập câu hỏi cho đề</h3>
                         <div style="font-size:1rem; color:#334155; margin-bottom:10px;"><b>Cô muốn đưa câu hỏi vào đề bằng cách nào?</b> Bấm vào một ô bên dưới, phần nhập phía dưới sẽ đổi theo cách cô chọn.</div>
                         <div class="add-cards">
-                            <button class="btn-t-tab active" id="tab-add-paste" onclick="switchAddMethod('paste')"><span class="ac-ic">📋</span><span class="ac-tx"><b>A. Dán đề có sẵn</b><small>Cô đã có đề trong Word hoặc PDF. Sao chép rồi dán vào, máy tự tách từng câu và đáp án.</small></span></button>
-                            <button class="btn-t-tab" id="tab-add-ai" onclick="switchAddMethod('ai')"><span class="ac-ic">🤖</span><span class="ac-tx"><b>B. AI soạn theo ma trận</b><small>Cô cho biết chủ đề và số câu mỗi mức độ, AI soạn cả đề.</small></span></button>
-                            <button class="btn-t-tab" id="tab-add-img" onclick="switchAddMethod('img')"><span class="ac-ic">📷</span><span class="ac-tx"><b>C. Từ ảnh chụp đề</b><small>Chụp hoặc tải ảnh đề giấy lên, máy đọc chữ và công thức thành câu hỏi.</small></span></button>
-                            <button class="btn-t-tab" id="tab-add-bank" onclick="switchAddMethod('bank')"><span class="ac-ic">🏦</span><span class="ac-tx"><b>D. Chọn từ ngân hàng câu hỏi</b><small>Chọn các câu cô đã lưu từ trước, lọc theo khối, bài, mức độ.</small></span></button>
-                            <button class="btn-t-tab" id="tab-add-matrix" onclick="switchAddMethod('matrix')"><span class="ac-ic">🎲</span><span class="ac-tx"><b>E. Đề trộn ngẫu nhiên (đề động)</b><small>Mỗi học sinh nhận một đề khác nhau, máy trộn từ các nhóm câu cô chọn.</small></span></button>
+                            <div class="ac-group">🙋 Cô đã có câu hỏi: dán, chụp ảnh, gõ tay hoặc lấy từ ngân hàng</div>
+                            <button class="btn-t-tab active" id="tab-add-paste" onclick="switchAddMethod('paste')"><span class="ac-ic">📋</span><span class="ac-tx"><b>Dán đề có sẵn</b><small>Cô đã có đề trong Word hoặc PDF. Sao chép rồi dán vào, máy tự tách từng câu và đáp án.</small></span></button>
+                            <button class="btn-t-tab" id="tab-add-img" onclick="switchAddMethod('img')"><span class="ac-ic">📷</span><span class="ac-tx"><b>Từ ảnh chụp đề</b><small>Chụp hoặc tải ảnh đề giấy lên, máy đọc chữ và công thức thành câu hỏi.</small></span></button>
                             <button class="btn-t-tab" id="tab-add-one" onclick="switchAddMethod('one')"><span class="ac-ic">✍️</span><span class="ac-tx"><b>Gõ từng câu</b><small>Thêm lẻ một câu trắc nghiệm, đúng/sai hoặc trả lời ngắn: gõ đề, phương án, chọn đáp án.</small></span></button>
-                            <button class="btn-t-tab" id="tab-add-sample" onclick="switchAddMethod('sample')" style="display:none"><span class="ac-ic">🧪</span><span class="ac-tx"><b>G. Từ câu mẫu (web + AI)</b><small>Đang soạn.</small></span></button>
-                            <button class="btn-t-tab" id="tab-add-gen" style="display:none" onclick="switchAddMethod('gen')"><span class="ac-ic">✨</span><span class="ac-tx"><b>F. Tạo câu tương tự</b><small>Đang soạn.</small></span></button>
+                            <button class="btn-t-tab" id="tab-add-bank" onclick="switchAddMethod('bank')"><span class="ac-ic">🏦</span><span class="ac-tx"><b>Chọn từ ngân hàng câu hỏi</b><small>Chọn các câu cô đã lưu từ trước, lọc theo khối, bài, mức độ.</small></span></button>
+                            <div class="ac-group">🤖 Để máy tạo câu hỏi cho cô</div>
+                            <button class="btn-t-tab" id="tab-add-ai" onclick="switchAddMethod('ai')"><span class="ac-ic">🤖</span><span class="ac-tx"><b>AI soạn theo ma trận</b><small>Cô cho biết chủ đề và số câu mỗi mức độ, AI soạn cả đề.</small></span></button>
+                            <button class="btn-t-tab" id="tab-add-matrix" onclick="switchAddMethod('matrix')"><span class="ac-ic">🎲</span><span class="ac-tx"><b>Đề trộn ngẫu nhiên (đề động)</b><small>Mỗi học sinh nhận một đề khác nhau, máy trộn từ các nhóm câu cô chọn.</small></span></button>
+                            <button class="btn-t-tab" id="tab-add-sample" onclick="switchAddMethod('sample')"><span class="ac-ic">🧪</span><span class="ac-tx"><b>Từ câu mẫu (web + AI)</b><small>Đang soạn.</small></span></button>
+                            <button class="btn-t-tab" id="tab-add-gen" onclick="switchAddMethod('gen')"><span class="ac-ic">✨</span><span class="ac-tx"><b>Tạo câu tương tự</b><small>Đang soạn.</small></span></button>
                         </div>
                         <div id="m-hint" style="display:none; font-size:.86rem; color:#475569; background:#f1f5f9; border-radius:8px; padding:6px 10px; margin-bottom:8px;"></div>
 
@@ -1443,7 +1512,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                                 </div>
                             </div>
                             <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
-                                <strong style="color: #334155;">Các câu đã tách (<span id="direct-parsed-count">0</span> câu)</strong>
+                                <div><strong style="color: #334155;">Câu vừa phân tích, đợt này (<span id="direct-parsed-count">0</span> câu)</strong><div style="font-size:.82rem;color:#64748b;margin-top:2px">Các câu này đã nằm trong đề rồi. Xem toàn bộ đề ở Bước 3 bên dưới.</div></div>
                                 <button class="btn-start" id="btn-save-parsed-bank" style="background: #059669; padding: 4px 10px; font-size: 0.9rem; display: none;" onclick="saveBankBulkToSheets()">Lưu Ngân Hàng</button>
                             </div>
                             <div id="fa-bar" style="margin-top:6px; display:none; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -1486,7 +1555,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
                         <div style="font-size:.9rem; color:#475569; margin-bottom:8px;">Các câu cô đã bóc tách hoặc chọn ở bước 2 nằm trong danh sách dưới đây. Cô kiểm tra số câu, xóa câu không cần, rồi chọn cách dùng đề: <b>cho học sinh làm trên web</b> hoặc <b>in đề giấy</b>. Học sinh chỉ thấy đề sau khi cô xuất bản.</div>
                         <div class="selected-list-box" id="bank-selected-box">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                                <strong style="color: #334155;"><i class="fa-solid fa-list-check"></i> Đã Chọn (<span id="selected-q-count" style="color: var(--primary);">0</span> câu)</strong>
+                                <strong style="color: #334155;"><i class="fa-solid fa-list-check"></i> Tất cả câu trong đề (<span id="selected-q-count" style="color: var(--primary);">0</span> câu)</strong>
                                 <button onclick="clearSelectedQuestions()" style="background: none; border: none; color: #dc2626; cursor: pointer; font-weight: bold;">Xóa hết</button>
                             </div>
                             <div id="selected-items-container" style="max-height: 200px; overflow-y: auto;"><p style="text-align: center; color: #94a3b8;">Chưa chọn câu hỏi.</p></div>
@@ -3654,8 +3723,8 @@ const idInput = document.getElementById('new-exam-id'); if (idInput && !idInput.
 
         function switchAddMethod(method) {
             const HINTS = {
-                ai: 'Cách B: AI soạn đề theo bảng ma trận. Đề AI soạn xong hiện ở khung "Các câu đã tách" bên dưới. Muốn sửa chữ trực tiếp, cô chọn cách A (nội dung vẫn còn nguyên trong khung dán).',
-                img: 'Cách C: chụp ảnh đề cho AI đọc. Đề đọc xong hiện ở khung "Các câu đã tách" bên dưới. Muốn sửa chữ trực tiếp, cô chọn cách A (nội dung vẫn còn nguyên trong khung dán).'
+                ai: 'AI soạn đề theo bảng ma trận. Đề AI soạn xong hiện ở khung "Câu vừa phân tích" bên dưới. Muốn sửa chữ trực tiếp, cô chọn “Dán đề có sẵn” (nội dung vẫn còn nguyên trong khung dán).',
+                img: 'Chụp ảnh đề cho AI đọc. Đề đọc xong hiện ở khung "Câu vừa phân tích" bên dưới. Muốn sửa chữ trực tiếp, cô chọn “Dán đề có sẵn” (nội dung vẫn còn nguyên trong khung dán).'
             };
             ['paste', 'ai', 'img', 'bank', 'matrix', 'gen', 'sample', 'one'].forEach(m => {
                 const t = document.getElementById(`tab-add-${m}`); if (t) t.classList.toggle('active', m === method);
@@ -14758,7 +14827,7 @@ window.aiLayout = function () {
     b1.appendChild(o1); b1.appendChild(mk('<div class="aiOr">hoặc</div>')); b1.appendChild(o2);
     var s2 = step(2, 'Tùy chọn thêm', 'Không chỉnh gì cũng được.'), b2 = s2.querySelector('.aiB');
     b2.appendChild($('ai-fig').parentNode); b2.appendChild($('ai-auto').parentNode); var src = $('ai-source').closest('details'); if (src) b2.appendChild(src);
-    var s3 = step(3, 'Bấm "Soạn đề"', 'Đề hiện ở khung "Các câu đã tách" phía dưới. Cần khóa Gemini ở trên.'), b3 = s3.querySelector('.aiB');
+    var s3 = step(3, 'Bấm "Soạn đề"', 'Đề hiện ở khung "Câu vừa phân tích" phía dưới. Cần khóa Gemini ở trên.'), b3 = s3.querySelector('.aiB');
     var goRow = $('ai-go').parentNode; b3.appendChild(goRow); var ext = $('ai-ext'); if (ext) b3.appendChild(ext);
     var rev = $('ai-revise-box'); if (rev) b3.appendChild(rev);
     var s4 = step(4, 'Điểm và bảng ma trận Word', 'Không bắt buộc. Dùng khi cần in đề hoặc nộp bảng ma trận.'), b4 = s4.querySelector('.aiB');
@@ -14844,7 +14913,7 @@ window.aiLayout = function () {
         var host = $('add-method-one'); if (!host || host.dataset.b) return; host.dataset.b = 1;
         var gr = ($('new-exam-grade') && $('new-exam-grade').value) || '12';
         host.innerHTML = '<div style="border:1px solid #bbf7d0;background:#f0fdf4;border-radius:12px;padding:12px">' +
-            '<div style="font-size:.88rem;color:#475569;margin-bottom:8px">Gõ <b>từng câu một</b> rồi bấm "Thêm vào đề đang soạn". Công thức viết trong dấu $...$ (ví dụ $x^2-3x+2=0$). Muốn xuống dòng cứ bấm Enter. Câu thêm vào nằm chung danh sách "Đã chọn" bên dưới với các câu khác.</div>' +
+            '<div style="font-size:.88rem;color:#475569;margin-bottom:8px">Gõ <b>từng câu một</b> rồi bấm "Thêm vào đề đang soạn". Công thức viết trong dấu $...$ (ví dụ $x^2-3x+2=0$). Muốn xuống dòng cứ bấm Enter. Câu thêm vào nằm chung danh sách "Tất cả câu trong đề" ở Bước 3 với các câu khác.</div>' +
             '<div id="one-types" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
             '<button type="button" class="btn-start" data-t="MCQ" onclick="oneType(\'MCQ\')">Trắc nghiệm A B C D</button>' +
             '<button type="button" class="btn-start" data-t="TF" onclick="oneType(\'TF\')">Đúng / Sai (4 ý a b c d)</button>' +
@@ -15151,11 +15220,11 @@ window.aiLayout = function () {
 </script>
 
 <script>
-/* Hai tab F (Tạo câu tương tự) và G (Từ câu mẫu) đang soạn nên ẩn với mọi người.
-   Ai biết mật khẩu bấm nút 🔒 ở dưới hàng tab để mở; máy đó nhớ cho đến khi bấm 🔓 để khóa lại.
+/* (v359) Hai tab "Tạo câu tương tự" và "Từ câu mẫu" đã mở chung cho mọi người.
+   Mật khẩu chỉ còn khóa phần "Dạng riêng" (nạp file dang_rieng.js). Bấm nút 🔒 ở dưới hàng tab để mở; máy đó nhớ cho đến khi bấm 🔓 để khóa lại.
    Đổi mật khẩu: nhờ Claude tạo lại mã băm (HASH) bên dưới. */
 (function () {
-    var HASH = '119e46684dd11c759f7eec96b808ea3653cea2e6a585d6a63c473757c743ce58', SALT = 'ctkt-long-thoi:', KEY = 'portal_dev_unlock_h';
+    var HASH = '3a4fe073c90fc51ae610b8e3c1e1e7e05488ad96479d0c6a91e5182c6c89ca93', SALT = 'ctkt-long-thoi:', KEY = 'portal_dev_unlock_h';
     function sha256(ascii) {
         function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
         var mp = Math.pow, mw = mp(2, 32), i, j, res = '', words = [], al = ascii.length * 8, hash = [], k = [], pc = 0, ic = {};
@@ -15177,8 +15246,7 @@ window.aiLayout = function () {
         return res;
     }
     function show(on) {
-        ['tab-add-sample', 'tab-add-gen'].forEach(function (id) { var b = document.getElementById(id); if (b) b.style.display = on ? '' : 'none'; });
-        var lk = document.getElementById('dev-lock-btn'); if (lk) lk.textContent = on ? '🔓 Khóa lại các chức năng đang soạn' : '🔒 Chức năng đang soạn (cần mật khẩu)';
+        var lk = document.getElementById('dev-lock-btn'); if (lk) lk.textContent = on ? '🔓 Khóa lại dạng riêng' : '🔒 Dạng riêng (cần mật khẩu)';
         try { window.dispatchEvent(new Event('devlockchange')); } catch (e) { }
     }
     function unlocked() { try { return localStorage.getItem(KEY) === HASH; } catch (e) { return false; } }
@@ -15188,7 +15256,7 @@ window.aiLayout = function () {
         row.parentNode.insertAdjacentElement('afterend', btn);
         btn.onclick = function () {
             if (unlocked()) { try { localStorage.removeItem(KEY); } catch (e) { } show(false); if (typeof switchAddMethod === 'function') switchAddMethod('paste'); return; }
-            var pw = window.prompt('Nhập mật khẩu để mở các chức năng đang soạn:'); if (pw === null) return;
+            var pw = window.prompt('Nhập mật khẩu để mở phần Dạng riêng:'); if (pw === null) return;
             if (sha256(SALT + pw) === HASH) { try { localStorage.setItem(KEY, HASH); } catch (e) { } show(true); } else alert('Mật khẩu chưa đúng.');
         };
         show(unlocked());
@@ -15200,7 +15268,7 @@ window.aiLayout = function () {
 /* v355: DẠNG RIÊNG — nạp file dang_rieng.js từ máy cô (không nằm trên GitHub), chỉ hiện khi cô đã mở khóa bằng mật khẩu.
    Dạng riêng được nhớ trong trình duyệt của máy này; khóa lại thì dạng riêng biến khỏi danh sách; giáo viên khác không thấy. */
 (function () {
-    var HASH = '119e46684dd11c759f7eec96b808ea3653cea2e6a585d6a63c473757c743ce58', KEY = 'portal_dev_unlock_h', STO = 'portal_dang_rieng_v1';
+    var HASH = '3a4fe073c90fc51ae610b8e3c1e1e7e05488ad96479d0c6a91e5182c6c89ca93', KEY = 'portal_dev_unlock_h', STO = 'portal_dang_rieng_v1';
     var PR = [], $ = function (i) { return document.getElementById(i); };
     function unlocked() { try { return localStorage.getItem(KEY) === HASH; } catch (e) { return false; } }
     function stored() { try { var s = localStorage.getItem(STO); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
@@ -15279,7 +15347,7 @@ window.aiLayout = function () {
     function set(v) { try { localStorage.setItem('portal_vivid', String(v)); } catch (e) {} }
     function apply(v, b) {
         document.documentElement.style.filter = LV[v].f || '';
-        if (b) b.textContent = '🎨 ' + LV[v].n;
+        if (b) { b.textContent = '🎨'; b.setAttribute('data-n', LV[v].n); b.title = 'Độ rực màu: ' + LV[v].n + ' (bấm để đổi)'; }
     }
     function init() {
         if (document.getElementById('vivid-btn')) return;
@@ -15652,6 +15720,83 @@ window.refreshTopicsNow=async function(manual){
   };
   var g=window.generateMatrixExam;
   if(typeof g==='function')window.generateMatrixExam=function(){var r=g.apply(this,arguments);try{if(typeof selectedQuestions!=='undefined'&&selectedQuestions[0]&&selectedQuestions[0].isDynamicConfig)show('✅ Đã lưu ma trận động. Cô kéo xuống Bước 3 để xuất bản.','#15803d',6000);}catch(e){}return r;};
+})();
+</script>
+<script>
+/* (v357) Bước 1 gọn: gập "Cài đặt thêm", tự tóm tắt giá trị, tự mở khi chế độ Kiểm tra */
+(function(){
+  function g(i){return document.getElementById(i);}
+  function sum(){
+    var d=g('exam-more-v357'),st=g('exam-more-state'); if(!d||!st) return;
+    var n=g('new-exam-max-attempts'),a=g('new-exam-start-time'),b=g('new-exam-deadline'),t=[];
+    if(n) t.push(String(n.value)==='0'?'không giới hạn lần':'tối đa '+n.value+' lần');
+    t.push(a&&a.value?'mở '+a.value.replace('T',' '):'mở ngay');
+    t.push(b&&b.value?'đóng '+b.value.replace('T',' '):'không hạn đóng');
+    var sig=[n&&n.value,a&&a.value,b&&b.value].join('|'); if(d.dataset.sig!==sig){ d.dataset.sig=sig; if((a&&a.value)||(b&&b.value)) d.open=true; }
+    var txt='— '+t.join(' · ');
+    if(st.textContent!==txt) st.textContent=txt;
+  }
+  function openIfTest(){var m=g('new-exam-mode'),d=g('exam-more-v357'); if(m&&d&&m.value==='KIEMTRA') d.open=true;}
+  function init(){
+    var m=g('new-exam-mode'); if(m) m.addEventListener('change',openIfTest);
+    setInterval(sum,700); sum();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<script>
+/* (v360) Hướng dẫn cho từng chức năng của giáo viên: chỉ thêm nút và cửa sổ chữ, không đổi chức năng nào */
+(function () {
+  var H = {
+    creator: ['📝 Hướng dẫn: Soạn đề mới',
+      '<p>Soạn đề gồm <b>3 bước, làm từ trên xuống</b>. Học sinh chỉ thấy đề sau khi cô bấm xuất bản ở Bước 3.</p>' +
+      '<details open><summary>Bước 1. Thông tin đề</summary><div><ul><li>Chọn <b>Khối lớp</b> và <b>Chuyên mục</b>, đặt <b>Mã đề</b> (không trùng đề khác) và <b>Tên đề</b>.</li><li>Chọn <b>Thời gian</b> làm bài (phút).</li><li>Mục <b>⚙️ Cài đặt thêm</b> để đặt số lần làm, giờ mở và hạn đóng. Dòng tóm tắt bên cạnh cho thấy các giá trị đang đặt.</li></ul>' +
+      '<p><b>Chế độ nào dùng khi nào?</b></p><ul><li>🟢 <b>Luyện Tập</b>: đề cho học sinh ôn tập.</li><li>🔴 <b>Kiểm Tra (Bảo Mật Cao)</b>: dùng cho bài kiểm tra. Có thêm ô <b>mật khẩu phòng thi</b>. Đề được mã hóa, và web ghi lại số lần học sinh rời khỏi trang làm bài. Ở "Đề của tôi" cô có nút cho học sinh xem lại bài hay không.</li><li>📘 <b>Bài Giảng</b>: đề gắn với bài giảng, có thêm phần nhập cho bài giảng.</li><li>⚡ <b>Đấu Trường Kahoot</b>: học sinh thi đấu theo kiểu trò chơi.</li><li>📊 <b>Khảo Sát Ý Kiến</b>: lấy ý kiến học sinh; xem thống kê ở "Đề của tôi".</li></ul></div></details>' +
+      '<details><summary>Bước 2. Đưa câu hỏi vào đề (chọn 1 trong các cách)</summary><div>' +
+      '<p><b>Cô đã có câu hỏi:</b></p><ul><li>📋 <b>Dán đề có sẵn</b>: đề trong Word hoặc PDF, sao chép rồi dán vào, bấm <b>Phân tích đề</b>, máy tự tách câu và đáp án.</li><li>📷 <b>Từ ảnh chụp đề</b>: chụp hoặc tải ảnh đề giấy lên, máy đọc thành câu hỏi.</li><li>✍️ <b>Gõ từng câu</b>: thêm lẻ một câu trắc nghiệm, đúng/sai hoặc trả lời ngắn.</li><li>🏦 <b>Chọn từ ngân hàng câu hỏi</b>: lấy các câu cô đã lưu, lọc theo khối, bài, mức độ.</li></ul>' +
+      '<p><b>Để máy tạo câu hỏi:</b></p><ul><li>🤖 <b>AI soạn theo ma trận</b>: cô cho chủ đề và số câu mỗi mức độ, AI soạn cả đề.</li><li>🎲 <b>Đề trộn ngẫu nhiên (đề động)</b>: mỗi học sinh nhận một đề khác nhau, máy trộn từ các nhóm câu cô chọn.</li><li>🧪 <b>Từ câu mẫu</b> và ✨ <b>Tạo câu tương tự</b>: chức năng đang hoàn thiện, có thể chưa ổn định.</li></ul>' +
+      '<div class="hp-tip">Khi dán đề: mỗi đáp án một dòng, ví dụ <b>Đáp án: B</b>, <b>Đáp án: ĐSĐS</b>, <b>Đáp án: 2,5</b>. Đề dài thì dán từng phần: bấm <b>Phân tích đề</b>, rồi <b>Chốt phần này</b>, rồi dán phần kế.</div>' +
+      '<p>Bốn cách ở nhóm "Cô đã có câu hỏi" có thể dùng xen kẽ cho cùng một đề: câu thêm bằng cách nào cũng vào chung một danh sách.</p></div></details>' +
+      '<details><summary>Bước 3. Xem lại và xuất bản</summary><div><ul><li>Khung <b>"Câu vừa phân tích, đợt này"</b> (ở Bước 2) chỉ cho thấy đợt dán gần nhất. Các câu đó đã nằm trong đề rồi.</li><li>Khung <b>"Tất cả câu trong đề"</b> (ở Bước 3) là toàn bộ đề. Cô kiểm tra số câu, xóa câu không cần.</li></ul>' +
+      '<p>Rồi chọn một cách dùng đề:</p><ul><li>🌐 <b>Cho học sinh làm trên web</b>: bấm <b>Lưu &amp; Xuất Bản Đề</b>. Học sinh làm bài, web tự chấm và ghi điểm vào sổ điểm.</li><li>🖨️ <b>In đề giấy</b>: nhiều mã đề, phiếu tô đáp án ở trên, đề ở dưới, vừa 2 trang A4.</li><li>🧑‍🏫 <b>Chiếu sửa bài trên bảng viết</b>: mỗi câu thành một trang bảng, chữ to, cô viết lời giải lên trên. Cần có mạng.</li></ul>' +
+      '<div class="hp-tip">Sau khi xuất bản, vào <b>"Đề của tôi"</b> bấm <b>Chép link</b> để gửi học sinh.</div></div></details>'],
+    exams: ['📂 Hướng dẫn: Đề của tôi',
+      '<p>Đây là danh sách các đề cô đã xuất bản trên hệ thống. Cô có thể tìm và lọc theo khối hoặc chế độ.</p><ul><li><b>Sửa</b>: mở lại đề trong "Soạn đề mới" để sửa rồi xuất bản lại.</li><li><b>Chép link</b>: sao chép đường dẫn đề để gửi cho học sinh.</li><li><b>Xóa</b>: xóa đề khỏi hệ thống. Web sẽ hỏi lại trước khi xóa.</li><li><b>Mở xem bài / Khóa xem bài</b> (chỉ đề Kiểm tra): cho phép hoặc không cho học sinh xem lại bài của mình sau khi nộp.</li><li><b>Thống kê</b> (chỉ đề Khảo sát): xem kết quả ý kiến.</li></ul>' +
+      '<div class="hp-tip">Chưa có đề nào? Vào <b>Soạn đề mới</b> để tạo đề đầu tiên.</div>'],
+    scores: ['📊 Hướng dẫn: Sổ điểm',
+      '<p>Sổ điểm cho cô xem các bài học sinh đã nộp.</p><ul><li>Hai ô trên cùng cho biết <b>tổng số bài nộp</b> và <b>điểm trung bình</b> theo bộ lọc đang chọn.</li><li>Chọn <b>Lớp</b> và <b>Bài thi</b> để lọc danh sách.</li><li><b>Chi tiết</b> ở mỗi dòng: xem bài làm của học sinh đó.</li><li><b>Thống kê theo câu và dạng bài</b>: xem câu nào, dạng nào học sinh làm sai nhiều.</li><li><b>Xuất Excel</b>: tải bảng điểm về máy.</li></ul>'],
+    qll: ['👥 Hướng dẫn: Quản lý lớp',
+      '<p>Quản lý danh sách lớp, điểm danh và điểm của cô.</p><ol><li>Bấm <b>+ Thêm lớp</b> để tạo lớp đầu tiên.</li><li>Dùng 3 mục: <b>Danh sách học sinh</b>, <b>Điểm danh</b>, <b>Bảng điểm cả năm</b>.</li><li>Bấm <b>Sao lưu</b> thỉnh thoảng để có file dự phòng. Dùng <b>Khôi phục</b> khi đổi máy.</li></ol>' +
+      '<div class="hp-tip">Dữ liệu lớp lưu <b>trên máy và trình duyệt này</b>, không lưu trên mạng. Vì vậy cô nhớ sao lưu.</div>'],
+    room: ['🏫 Hướng dẫn: Phòng dạy',
+      '<p>Các công cụ cô dùng khi lên lớp, gom ở một chỗ. Cô mở rồi chia sẻ màn hình cho học sinh.</p><ul><li><b>Mở bảng viết</b>: bảng để viết bằng bút, chuột hoặc ngón tay, có bút, tẩy, dựng hình, hình khối 3D, chèn ảnh, PDF, đồ thị.</li><li>Bảng có thể <b>lưu lên Google Drive</b>, <b>lưu ảnh hoặc PDF</b>, và <b>quay bài giảng</b> (chỉ trên máy tính).</li><li><b>Chiếu sửa bài</b>: đưa câu hỏi của đề lên bảng. Cô làm ở <b>Soạn đề mới, Bước 3</b>.</li><li><b>Mở công cụ vẽ hình</b>: công cụ vẽ hình học phẳng, mở ở tab mới.</li></ul>']
+  };
+  function modal() {
+    var m = document.getElementById('hp-modal'); if (m) return m;
+    m = document.createElement('div'); m.id = 'hp-modal';
+    m.innerHTML = '<div id="hp-card" role="dialog" aria-modal="true"><div id="hp-head"><h3 id="hp-title"></h3><button id="hp-x" type="button" aria-label="Đóng">✕</button></div><div id="hp-body"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    document.getElementById('hp-x').addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    return m;
+  }
+  function close() { var m = document.getElementById('hp-modal'); if (m) m.classList.remove('on'); }
+  window.helpOpen = function (k) {
+    var h = H[k]; if (!h) return; var m = modal();
+    document.getElementById('hp-title').textContent = h[0]; document.getElementById('hp-body').innerHTML = h[1];
+    m.classList.add('on'); document.getElementById('hp-body').scrollTop = 0;
+  };
+  function init() {
+    Object.keys(H).forEach(function (k) {
+      var sec = document.getElementById('sec-t-' + k); if (!sec || sec.querySelector('.hp-bar')) return;
+      var bar = document.createElement('div'); bar.className = 'hp-bar';
+      bar.innerHTML = '<button type="button" class="hp-btn" onclick="helpOpen(\'' + k + '\')">❓ Hướng dẫn</button>';
+      sec.insertBefore(bar, sec.firstChild);
+    });
+  }
+  function boot() { init(); var n = 0, t = setInterval(function () { init(); if (++n > 25) clearInterval(t); }, 600); }  /* mục Quản lý lớp được tạo muộn hơn bởi đoạn mã khác */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 </body>
