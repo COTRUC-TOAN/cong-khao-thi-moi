@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v361] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v362] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8895,8 +8895,8 @@ window.addEventListener('popstate', function () {
     const keyFileName = p => 'dap-an-cham-bai-' + (String(DATA_NAME(p)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'de') + '.txt';
     window.chamFileName = () => { const p = makePayload(); return p ? keyFileName(p) : ''; };
     window.chamAutoSave = async () => { const p = makePayload(); if (!p) return false; const code = await packLink(p); saveBlob(new Blob([code], { type: 'text/plain' }), keyFileName(p)); return true; };
-    async function showLinkBox() {
-        const p = makePayload();
+    async function showLinkBox(pOverride) {
+        const p = pOverride || makePayload();
         const box = $('cg-linkbox');
         if (!p) { box.innerHTML = '<span style="color:#dc2626">Cô bấm "Tạo mã đề &amp; xem trước" trước, rồi mới gửi đáp án sang điện thoại.</span>'; return; }
         const code = await packLink(p), lk = location.origin + location.pathname + '?' + code, short = location.origin + location.pathname + '?cham=1';
@@ -8910,6 +8910,48 @@ window.addEventListener('popstate', function () {
         $('cg-here').onclick = () => { open(p); };
     }
 
+    // ---------- (v362) Gom nhiều đề (mỗi đề đã tạo mã riêng) thành MỘT gói chấm điện thoại ----------
+    // Chỉ dùng đáp án đã lưu trong máy ở lần "Tạo mã đề" của từng đề. Các đề phải CÙNG cấu trúc
+    // (cùng số câu mỗi phần, cùng điểm mỗi câu, cùng phiếu tô) và KHÔNG trùng mã đề.
+    function gopList() {
+        let st = {}; try { st = JSON.parse(LS.get('paper_sets') || '{}'); } catch (e) { st = {}; }
+        const by = {};
+        Object.keys(st).forEach(k => { const r = st[k]; if (!r || !r.exam || !r.mcq) return; (by[r.exam] = by[r.exam] || []).push(r); });
+        return Object.keys(by).map(ex => {
+            const mx = Math.max.apply(null, by[ex].map(r => r.at || 0));
+            const sets = by[ex].filter(r => (r.at || 0) === mx).sort((x, y) => String(x.code).localeCompare(String(y.code)));
+            return { ex: ex, title: sets[0].title || ex, at: mx, sets: sets };
+        }).sort((x, y) => y.at - x.at);
+    }
+    const gopSig = r => JSON.stringify([r.mcq.length, r.tf.length, r.sa.length, r.es || 0, r.pts && [r.pts.mcq, r.pts.tf, r.pts.sa, r.pts.es, r.pts.esList || []], r.layout ? [r.layout.w, r.layout.h, (r.layout.bubbles || []).length] : null]);
+    function showGop() {
+        const box = $('cg-linkbox'); if (!box) return;
+        const L = gopList();
+        if (!L.length) { box.innerHTML = '<div style="margin-top:8px;padding:8px;background:#fef2f2;border:1px solid #dc2626;border-radius:8px;font-size:.9rem">Chưa có đề nào đã tạo mã. Cô mở từng đề, bấm "① Tạo mã đề &amp; xem trước" rồi quay lại đây.</div>'; return; }
+        const ref = gopSig(L[0].sets[0]);
+        let h = '<div style="margin-top:8px;padding:8px;background:#ecfeff;border:1px solid #0891b2;border-radius:8px;font-size:.9rem"><b>Gom các đề thành một gói chấm.</b> Cô tick các đề cần gom (đề mới tạo nằm trên cùng). Các đề phải cùng cấu trúc và mã đề không được trùng nhau.';
+        L.forEach((d, i) => {
+            const same = gopSig(d.sets[0]) === ref, s0 = d.sets[0];
+            h += '<label style="display:block;margin-top:6px;' + (same ? '' : 'opacity:.55') + '"><input type="checkbox" class="gop-ck" data-i="' + i + '"' + (same && i < 6 ? ' checked' : '') + (same ? '' : ' disabled') + '> <b>' + esc(d.title) + '</b> <span style="color:#475569">- mã ' + d.sets.map(x => esc(String(x.code))).join(', ') + ' (' + s0.mcq.length + ' TN, ' + s0.tf.length + ' Đ/S, ' + s0.sa.length + ' TLN' + (s0.es ? ', ' + s0.es + ' tự luận' : '') + ')' + (same ? '' : ' - khác cấu trúc với đề trên cùng, không gom được') + '</span></label>';
+        });
+        h += '<div style="margin-top:8px">Tên gói: <input id="gop-name" type="text" style="width:60%;padding:4px 6px" value="' + esc('Gói chấm ' + new Date().toLocaleDateString('vi-VN')) + '"></div>';
+        h += '<div id="gop-msg" style="margin-top:6px;color:#dc2626"></div><button type="button" id="gop-go" style="margin-top:6px;padding:8px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;cursor:pointer">Tạo gói chấm</button></div>';
+        box.innerHTML = h;
+        $('gop-go').onclick = () => {
+            const pick = Array.prototype.slice.call(box.querySelectorAll('.gop-ck')).filter(c => c.checked).map(c => L[+c.getAttribute('data-i')]);
+            const msg = $('gop-msg');
+            if (!pick.length) { msg.textContent = 'Cô tick ít nhất một đề.'; return; }
+            const seen = {}, dup = [];
+            pick.forEach(d => d.sets.forEach(r => { const c = String(r.code); if (seen[c]) dup.push(c + ' (đề "' + seen[c] + '" và "' + d.title + '")'); else seen[c] = d.title; }));
+            if (dup.length) { msg.textContent = 'Trùng mã đề: ' + dup.join('; ') + '. Cô tạo lại mã cho một trong hai đề với "Mã đề đầu tiên" khác (ví dụ 101, 201, 301…) rồi gom lại.'; return; }
+            const r0 = pick[0].sets[0], lay = r0.layout, sArr = [];
+            pick.forEach(d => d.sets.forEach(r => sArr.push([String(r.code), r.mcq.map(a => a || '-').join(''), r.tf, r.sa, r.es || 0, ''])));
+            const nm = (($('gop-name') || {}).value || '').trim() || 'Gói chấm';
+            const pl = { u: (typeof SCRIPT_URL !== 'undefined' ? SCRIPT_URL : ''), t: nm, id: 'gop-' + Date.now().toString(36), p: [r0.pts.mcq, r0.pts.tf, r0.pts.sa, r0.pts.es, r0.pts.esList || []], s: sArr, L: lay ? { w: lay.w, h: lay.h, bd: 3.9, b: lay.bubbles.map(b => [b[0], b[1], b[2]]) } : null };
+            showLinkBox(pl);
+        };
+    }
+
     function hookPaper() {
         const orig = window.paperOpen;
         if (typeof orig !== 'function') return;
@@ -8918,7 +8960,11 @@ window.addEventListener('popstate', function () {
             const bt = document.querySelector('#pp-ov .pp-btns');
             if (bt && !$('pp-ph')) {
                 const b = document.createElement('button'); b.id = 'pp-ph'; b.type = 'button'; b.style.background = '#7c3aed'; b.textContent = '④ Chấm bằng điện thoại (gửi đáp án sang điện thoại)'; b.disabled = !(window.paperState && window.paperState().sets && window.paperState().sets.length);
-                b.onclick = showLinkBox; bt.insertBefore(b, $('pp-x'));
+                b.onclick = () => showLinkBox(); bt.insertBefore(b, $('pp-x'));
+                { /* (v362) Nút gom nhiều đề đã tạo mã thành MỘT gói chấm điện thoại */
+                    const g = document.createElement('button'); g.id = 'pp-gop'; g.type = 'button'; g.style.background = '#0e7490'; g.textContent = '⑤ Gom nhiều đề thành MỘT gói chấm';
+                    g.onclick = showGop; bt.insertBefore(g, $('pp-x'));
+                }
                 const bx = document.createElement('div'); bx.id = 'cg-linkbox'; bt.parentNode.insertBefore(bx, bt.nextSibling);
             }
             return r;
