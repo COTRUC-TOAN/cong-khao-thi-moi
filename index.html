@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v362] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v363] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8928,12 +8928,24 @@ window.addEventListener('popstate', function () {
         const box = $('cg-linkbox'); if (!box) return;
         const L = gopList();
         if (!L.length) { box.innerHTML = '<div style="margin-top:8px;padding:8px;background:#fef2f2;border:1px solid #dc2626;border-radius:8px;font-size:.9rem">Chưa có đề nào đã tạo mã. Cô mở từng đề, bấm "① Tạo mã đề &amp; xem trước" rồi quay lại đây.</div>'; return; }
-        const ref = gopSig(L[0].sets[0]);
-        let h = '<div style="margin-top:8px;padding:8px;background:#ecfeff;border:1px solid #0891b2;border-radius:8px;font-size:.9rem"><b>Gom các đề thành một gói chấm.</b> Cô tick các đề cần gom (đề mới tạo nằm trên cùng). Các đề phải cùng cấu trúc và mã đề không được trùng nhau.';
-        L.forEach((d, i) => {
-            const same = gopSig(d.sets[0]) === ref, s0 = d.sets[0];
-            h += '<label style="display:block;margin-top:6px;' + (same ? '' : 'opacity:.55') + '"><input type="checkbox" class="gop-ck" data-i="' + i + '"' + (same && i < 6 ? ' checked' : '') + (same ? '' : ' disabled') + '> <b>' + esc(d.title) + '</b> <span style="color:#475569">- mã ' + d.sets.map(x => esc(String(x.code))).join(', ') + ' (' + s0.mcq.length + ' TN, ' + s0.tf.length + ' Đ/S, ' + s0.sa.length + ' TLN' + (s0.es ? ', ' + s0.es + ' tự luận' : '') + ')' + (same ? '' : ' - khác cấu trúc với đề trên cùng, không gom được') + '</span></label>';
+        // (v363) Gom theo CẤU TRÚC; nhóm có nhiều đề / mới nhất nằm trên; đề cũ hơn 3 ngày xếp vào mục "Cũ hơn"
+        const NOW = Date.now(), RECENT = 3 * 86400000, cs = d => { const x = d.sets[0]; return x.mcq.length + ' TN, ' + x.tf.length + ' Đ/S, ' + x.sa.length + ' TLN' + (x.es ? ', ' + x.es + ' tự luận' : ''); };
+        const when = t => { try { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); } catch (e) { return ''; } };
+        const G = {}; L.forEach((d, i) => { d._i = i; d._new = NOW - (d.at || 0) <= RECENT; const k = gopSig(d.sets[0]); (G[k] = G[k] || { sig: k, ds: [], t: 0 }).ds.push(d); G[k].t = Math.max(G[k].t, d.at || 0); });
+        let h = '<div style="margin-top:8px;padding:8px;background:#ecfeff;border:1px solid #0891b2;border-radius:8px;font-size:.9rem"><b>Gom các đề thành một gói chấm.</b> Web xếp các đề theo cấu trúc, đề tạo trong 3 ngày gần đây nằm trên. Cô tick các đề cần gom (cùng cấu trúc, mã không trùng nhau).';
+        const groups = Object.keys(G).map(k => G[k]).sort((a, b) => (b.ds.filter(d => d._new).length - a.ds.filter(d => d._new).length) || (b.t - a.t));
+        const row = (d, ck) => '<label style="display:block;margin:4px 0 0 6px"><input type="checkbox" class="gop-ck" data-i="' + d._i + '"' + (ck ? ' checked' : '') + '> <b>' + esc(d.title) + '</b> <span style="color:#475569">- mã ' + (d.sets.length > 3 ? esc(String(d.sets[0].code)) + ' … ' + esc(String(d.sets[d.sets.length - 1].code)) + ' (' + d.sets.length + ' mã)' : d.sets.map(x => esc(String(x.code))).join(', ')) + ' - tạo lúc ' + when(d.at) + '</span></label>';
+        groups.forEach((g, gi) => {
+            const ds = g.ds.slice().sort((a, b) => (b.at || 0) - (a.at || 0)), nw = ds.filter(d => d._new), old = ds.filter(d => !d._new);
+            if (!nw.length && gi > 0) return;
+            h += '<div style="margin-top:8px;padding:6px 8px;background:#fff;border:1px solid #67e8f9;border-radius:8px"><b>Cấu trúc: ' + cs(ds[0]) + '</b> <span style="color:#475569">(' + nw.length + ' đề mới' + (old.length ? ', ' + old.length + ' đề cũ' : '') + ')</span>';
+            nw.forEach(d => { h += row(d, gi === 0 && nw.length <= 6); });
+            if (nw.length === 1) h += '<div style="margin:4px 0 0 6px;color:#b45309">Mới có 1 đề cấu trúc này. Cô cần tạo mã cho các đề còn lại (cùng số câu, cùng điểm) rồi quay lại đây.</div>';
+            if (old.length) { h += '<details style="margin:4px 0 0 6px"><summary style="cursor:pointer;color:#475569">Cũ hơn 3 ngày (' + old.length + ')</summary>'; old.forEach(d => { h += row(d, false); }); h += '</details>'; }
+            h += '</div>';
         });
+        const olderG = groups.filter((g, gi) => gi > 0 && !g.ds.some(d => d._new));
+        if (olderG.length) { h += '<details style="margin-top:8px"><summary style="cursor:pointer;color:#475569">Các đề cũ, cấu trúc khác (' + olderG.reduce((t, g) => t + g.ds.length, 0) + ') - thường là đề thử, ít khi cần</summary>'; olderG.forEach(g => { h += '<div style="margin:4px 0 0 6px"><b>' + cs(g.ds[0]) + '</b>'; g.ds.forEach(d => { h += row(d, false); }); h += '</div>'; }); h += '</details>'; }
         h += '<div style="margin-top:8px">Tên gói: <input id="gop-name" type="text" style="width:60%;padding:4px 6px" value="' + esc('Gói chấm ' + new Date().toLocaleDateString('vi-VN')) + '"></div>';
         h += '<div id="gop-msg" style="margin-top:6px;color:#dc2626"></div><button type="button" id="gop-go" style="margin-top:6px;padding:8px 12px;border:0;border-radius:8px;background:#0e7490;color:#fff;font-weight:700;cursor:pointer">Tạo gói chấm</button></div>';
         box.innerHTML = h;
@@ -8941,6 +8953,8 @@ window.addEventListener('popstate', function () {
             const pick = Array.prototype.slice.call(box.querySelectorAll('.gop-ck')).filter(c => c.checked).map(c => L[+c.getAttribute('data-i')]);
             const msg = $('gop-msg');
             if (!pick.length) { msg.textContent = 'Cô tick ít nhất một đề.'; return; }
+            const sg0 = gopSig(pick[0].sets[0]), badS = pick.filter(d => gopSig(d.sets[0]) !== sg0);
+            if (badS.length) { msg.textContent = 'Các đề sau khác cấu trúc (số câu hoặc thang điểm) với đề "' + pick[0].title + '": ' + badS.map(d => '"' + d.title + '"').join(', ') + '. Gói chấm chỉ gom được các đề cùng cấu trúc, cô bỏ tick các đề đó.'; return; }
             const seen = {}, dup = [];
             pick.forEach(d => d.sets.forEach(r => { const c = String(r.code); if (seen[c]) dup.push(c + ' (đề "' + seen[c] + '" và "' + d.title + '")'); else seen[c] = d.title; }));
             if (dup.length) { msg.textContent = 'Trùng mã đề: ' + dup.join('; ') + '. Cô tạo lại mã cho một trong hai đề với "Mã đề đầu tiên" khác (ví dụ 101, 201, 301…) rồi gom lại.'; return; }
