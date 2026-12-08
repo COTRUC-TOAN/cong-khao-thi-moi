@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v360] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v361] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2683,9 +2683,9 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
             for (const q of directParsedQuestions) {
                 try {
                     const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'add_question', password: teacherPassAuth, question: fixBankGrade(q) }) });
-                    const j = await r.json();
-                    if (j && j.status === 'success') okN++; else { badN++; lastWhy = (j && (j.message || j.error)) ? String(j.message || j.error).slice(0, 160) : ''; }
-                } catch (e) { badN++; lastWhy = 'không kết nối được máy chủ'; }
+                    const rawTxt = await r.text(); let j = null; try { j = JSON.parse(rawTxt); } catch (e2) { }
+                    if (j && j.status === 'success') okN++; else { badN++; lastWhy = (j && (j.message || j.error)) ? String(j.message || j.error).slice(0, 160) : ('Google trả về lỗi: ' + String(rawTxt || ('mã ' + r.status)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220)); }
+                } catch (e) { badN++; lastWhy = 'không kết nối được máy chủ (' + ((e && e.message) || 'lỗi mạng') + ')'; }
             }
             document.body.style.cursor = 'default';
             if (badN === 0) alert("🎉 Đã lưu " + okN + " câu vào Ngân Hàng!");
