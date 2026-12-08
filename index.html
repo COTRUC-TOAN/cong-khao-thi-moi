@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v363] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v364] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8058,8 +8058,11 @@ window.addEventListener('popstate', function () {
             // lưu đáp án từng mã để sau này chấm bằng điện thoại
             try {
                 const store = JSON.parse(LS.get('paper_sets') || '{}'), exId = (($('new-exam-id') || {}).value || o.exam || 'de').trim(), now = Date.now();
-                SETS.forEach(s => { store[exId + '|' + s.code] = { exam: exId, title: o.exam, code: s.code, at: now, pts: { mcq: o.pm, tf: o.pt, sa: o.ps, es: o.pe, esList: o.peList }, mcq: s.mcq.map(q => q.ans), tf: s.tf.map(q => q.ans), sa: s.sa.map(q => q.ans), es: s.es.length, layout: s.sheet ? s.sheet.layout : null }; });
-                LS.set('paper_sets', JSON.stringify(store));
+                /* (v364) phiếu tô giống nhau ở mọi mã của một đề nên chỉ lưu ở mã đầu tiên (đỡ đầy bộ nhớ trình duyệt) */
+                SETS.forEach((s, si) => { store[exId + '|' + s.code] = { exam: exId, title: o.exam, code: s.code, at: now, pts: { mcq: o.pm, tf: o.pt, sa: o.ps, es: o.pe, esList: o.peList }, mcq: s.mcq.map(q => q.ans), tf: s.tf.map(q => q.ans), sa: s.sa.map(q => q.ans), es: s.es.length, layout: (si === 0 && s.sheet) ? s.sheet.layout : null }; });
+                window.__slimPaperStore(store);
+                let saved = false; try { localStorage.setItem('paper_sets', JSON.stringify(store)); saved = true; } catch (e2) { }
+                if (!saved) alert('⚠️ Bộ nhớ trình duyệt đã đầy nên chưa lưu được đáp án của đề này. Đề vẫn in bình thường, nhưng không gom được vào gói chấm. Cô báo Claude để dọn bộ nhớ.');
             } catch (e) { }
             READY = true; SETS_SIG = deSig(); ['pp-pr1', 'pp-pr2', 'pp-word', 'pp-word-mt', 'pp-k12', 'pp-tex', 'pp-ph'].forEach(i => { const e = $(i); if (e) e.disabled = false; });
             const s0 = SETS[0];
@@ -8913,6 +8916,13 @@ window.addEventListener('popstate', function () {
     // ---------- (v362) Gom nhiều đề (mỗi đề đã tạo mã riêng) thành MỘT gói chấm điện thoại ----------
     // Chỉ dùng đáp án đã lưu trong máy ở lần "Tạo mã đề" của từng đề. Các đề phải CÙNG cấu trúc
     // (cùng số câu mỗi phần, cùng điểm mỗi câu, cùng phiếu tô) và KHÔNG trùng mã đề.
+    /* (v364) Nén bộ nhớ đáp án: mỗi lô mã của một đề chỉ giữ phiếu tô ở mã đầu tiên */
+    window.__slimPaperStore = function (st) {
+        const by = {}; Object.keys(st).forEach(k => { const r = st[k]; if (!r) return; const g = r.exam + '#' + (r.at || 0); (by[g] = by[g] || []).push(k); });
+        Object.keys(by).forEach(g => { const ks = by[g].sort((x, y) => String(st[x].code).localeCompare(String(st[y].code))); let keep = ks.find(k => st[k].layout); ks.forEach(k => { if (k !== keep && st[k].layout) st[k].layout = null; }); });
+        return st;
+    };
+    const gopLay = d => { const r = d.sets.find(x => x.layout); return r ? r.layout : null; };
     function gopList() {
         let st = {}; try { st = JSON.parse(LS.get('paper_sets') || '{}'); } catch (e) { st = {}; }
         const by = {};
@@ -8923,15 +8933,16 @@ window.addEventListener('popstate', function () {
             return { ex: ex, title: sets[0].title || ex, at: mx, sets: sets };
         }).sort((x, y) => y.at - x.at);
     }
-    const gopSig = r => JSON.stringify([r.mcq.length, r.tf.length, r.sa.length, r.es || 0, r.pts && [r.pts.mcq, r.pts.tf, r.pts.sa, r.pts.es, r.pts.esList || []], r.layout ? [r.layout.w, r.layout.h, (r.layout.bubbles || []).length] : null]);
+    const gopSig = (r, lay) => { lay = lay || r.layout; return JSON.stringify([r.mcq.length, r.tf.length, r.sa.length, r.es || 0, r.pts && [r.pts.mcq, r.pts.tf, r.pts.sa, r.pts.es, r.pts.esList || []], lay ? [lay.w, lay.h, (lay.bubbles || []).length] : null]); };
     function showGop() {
         const box = $('cg-linkbox'); if (!box) return;
+        try { const st0 = JSON.parse(LS.get('paper_sets') || '{}'); const b0 = JSON.stringify(st0).length; window.__slimPaperStore(st0); const t0 = JSON.stringify(st0); if (t0.length < b0) localStorage.setItem('paper_sets', t0); } catch (e) { }
         const L = gopList();
         if (!L.length) { box.innerHTML = '<div style="margin-top:8px;padding:8px;background:#fef2f2;border:1px solid #dc2626;border-radius:8px;font-size:.9rem">Chưa có đề nào đã tạo mã. Cô mở từng đề, bấm "① Tạo mã đề &amp; xem trước" rồi quay lại đây.</div>'; return; }
         // (v363) Gom theo CẤU TRÚC; nhóm có nhiều đề / mới nhất nằm trên; đề cũ hơn 3 ngày xếp vào mục "Cũ hơn"
         const NOW = Date.now(), RECENT = 3 * 86400000, cs = d => { const x = d.sets[0]; return x.mcq.length + ' TN, ' + x.tf.length + ' Đ/S, ' + x.sa.length + ' TLN' + (x.es ? ', ' + x.es + ' tự luận' : ''); };
         const when = t => { try { const d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); } catch (e) { return ''; } };
-        const G = {}; L.forEach((d, i) => { d._i = i; d._new = NOW - (d.at || 0) <= RECENT; const k = gopSig(d.sets[0]); (G[k] = G[k] || { sig: k, ds: [], t: 0 }).ds.push(d); G[k].t = Math.max(G[k].t, d.at || 0); });
+        const G = {}; L.forEach((d, i) => { d._i = i; d._new = NOW - (d.at || 0) <= RECENT; const k = gopSig(d.sets[0], gopLay(d)); (G[k] = G[k] || { sig: k, ds: [], t: 0 }).ds.push(d); G[k].t = Math.max(G[k].t, d.at || 0); });
         let h = '<div style="margin-top:8px;padding:8px;background:#ecfeff;border:1px solid #0891b2;border-radius:8px;font-size:.9rem"><b>Gom các đề thành một gói chấm.</b> Web xếp các đề theo cấu trúc, đề tạo trong 3 ngày gần đây nằm trên. Cô tick các đề cần gom (cùng cấu trúc, mã không trùng nhau).';
         const groups = Object.keys(G).map(k => G[k]).sort((a, b) => (b.ds.filter(d => d._new).length - a.ds.filter(d => d._new).length) || (b.t - a.t));
         const row = (d, ck) => '<label style="display:block;margin:4px 0 0 6px"><input type="checkbox" class="gop-ck" data-i="' + d._i + '"' + (ck ? ' checked' : '') + '> <b>' + esc(d.title) + '</b> <span style="color:#475569">- mã ' + (d.sets.length > 3 ? esc(String(d.sets[0].code)) + ' … ' + esc(String(d.sets[d.sets.length - 1].code)) + ' (' + d.sets.length + ' mã)' : d.sets.map(x => esc(String(x.code))).join(', ')) + ' - tạo lúc ' + when(d.at) + '</span></label>';
@@ -8953,12 +8964,12 @@ window.addEventListener('popstate', function () {
             const pick = Array.prototype.slice.call(box.querySelectorAll('.gop-ck')).filter(c => c.checked).map(c => L[+c.getAttribute('data-i')]);
             const msg = $('gop-msg');
             if (!pick.length) { msg.textContent = 'Cô tick ít nhất một đề.'; return; }
-            const sg0 = gopSig(pick[0].sets[0]), badS = pick.filter(d => gopSig(d.sets[0]) !== sg0);
+            const sg0 = gopSig(pick[0].sets[0], gopLay(pick[0])), badS = pick.filter(d => gopSig(d.sets[0], gopLay(d)) !== sg0);
             if (badS.length) { msg.textContent = 'Các đề sau khác cấu trúc (số câu hoặc thang điểm) với đề "' + pick[0].title + '": ' + badS.map(d => '"' + d.title + '"').join(', ') + '. Gói chấm chỉ gom được các đề cùng cấu trúc, cô bỏ tick các đề đó.'; return; }
             const seen = {}, dup = [];
             pick.forEach(d => d.sets.forEach(r => { const c = String(r.code); if (seen[c]) dup.push(c + ' (đề "' + seen[c] + '" và "' + d.title + '")'); else seen[c] = d.title; }));
             if (dup.length) { msg.textContent = 'Trùng mã đề: ' + dup.join('; ') + '. Cô tạo lại mã cho một trong hai đề với "Mã đề đầu tiên" khác (ví dụ 101, 201, 301…) rồi gom lại.'; return; }
-            const r0 = pick[0].sets[0], lay = r0.layout, sArr = [];
+            const r0 = pick[0].sets[0], lay = gopLay(pick[0]), sArr = [];
             pick.forEach(d => d.sets.forEach(r => sArr.push([String(r.code), r.mcq.map(a => a || '-').join(''), r.tf, r.sa, r.es || 0, ''])));
             const nm = (($('gop-name') || {}).value || '').trim() || 'Gói chấm';
             const pl = { u: (typeof SCRIPT_URL !== 'undefined' ? SCRIPT_URL : ''), t: nm, id: 'gop-' + Date.now().toString(36), p: [r0.pts.mcq, r0.pts.tf, r0.pts.sa, r0.pts.es, r0.pts.esList || []], s: sArr, L: lay ? { w: lay.w, h: lay.h, bd: 3.9, b: lay.bubbles.map(b => [b[0], b[1], b[2]]) } : null };
