@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v364] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v365] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8925,12 +8925,12 @@ window.addEventListener('popstate', function () {
     const gopLay = d => { const r = d.sets.find(x => x.layout); return r ? r.layout : null; };
     function gopList() {
         let st = {}; try { st = JSON.parse(LS.get('paper_sets') || '{}'); } catch (e) { st = {}; }
+        /* (v365) Mỗi LÔ tạo mã (cùng Mã Đề, cùng giờ tạo) là một dòng riêng; trước đây chỉ giữ lô mới nhất của mỗi Mã Đề nên đề dùng chung Mã Đề bị che */
         const by = {};
-        Object.keys(st).forEach(k => { const r = st[k]; if (!r || !r.exam || !r.mcq) return; (by[r.exam] = by[r.exam] || []).push(r); });
-        return Object.keys(by).map(ex => {
-            const mx = Math.max.apply(null, by[ex].map(r => r.at || 0));
-            const sets = by[ex].filter(r => (r.at || 0) === mx).sort((x, y) => String(x.code).localeCompare(String(y.code)));
-            return { ex: ex, title: sets[0].title || ex, at: mx, sets: sets };
+        Object.keys(st).forEach(k => { const r = st[k]; if (!r || !r.exam || !r.mcq) return; const g = r.exam + '#' + (r.at || 0); (by[g] = by[g] || []).push(r); });
+        return Object.keys(by).map(g => {
+            const sets = by[g].sort((x, y) => String(x.code).localeCompare(String(y.code)));
+            return { ex: sets[0].exam, title: sets[0].title || sets[0].exam, at: sets[0].at || 0, sets: sets };
         }).sort((x, y) => y.at - x.at);
     }
     const gopSig = (r, lay) => { lay = lay || r.layout; return JSON.stringify([r.mcq.length, r.tf.length, r.sa.length, r.es || 0, r.pts && [r.pts.mcq, r.pts.tf, r.pts.sa, r.pts.es, r.pts.esList || []], lay ? [lay.w, lay.h, (lay.bubbles || []).length] : null]); };
