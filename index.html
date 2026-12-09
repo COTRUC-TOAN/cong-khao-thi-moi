@@ -19,7 +19,7 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[v366] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
+    <title>[v367] Cổng Khảo Thí & Học Tập Toán THPT - LONG THỚI</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2222,7 +2222,7 @@ body .exam-card{ border:1px solid var(--a-line) !important; }
         // Giáo viên (đã đăng nhập) lấy mật khẩu các đề từ máy chủ. Học sinh không có mật khẩu đề trong dữ liệu.
         async function ensureExamPasses() {
             try {
-                const r = await fetch(`${SCRIPT_URL}?action=get_exam_passes&password=${encodeURIComponent(teacherPassAuth)}`);
+                const r = await fetchTO(`${SCRIPT_URL}?action=get_exam_passes&password=${encodeURIComponent(teacherPassAuth)}`, 40000);
                 const d = await r.json();
                 if (d && d.status === 'success' && d.passes) {
                     examBank.forEach(ex => { if (d.passes[String(ex.id)] !== undefined) { ex.examPass = d.passes[String(ex.id)]; ex.hasPass = !!ex.examPass; } });
@@ -4018,27 +4018,37 @@ let editingExamId = null;
             });
         }
 
+        /* (v367) fetch có giới hạn thời gian: Google trả lời chậm thì báo, không quay mãi */
+        function fetchTO(url, ms) {
+            const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || window.__TO || 25000);
+            return fetch(url, { signal: ac.signal }).finally(() => clearTimeout(t));
+        }
         async function openTeacherLogin() {
             const pass = await askPasswordBox("🔐 Nhập Mật khẩu Quản lý Giáo viên:");
             if (!pass) return;
             document.body.style.cursor = 'wait';
+            const btn = document.getElementById('btn-tab-teacher'), btnTxt = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang đăng nhập…'; }
+            const done = () => { document.body.style.cursor = 'default'; if (btn) { btn.disabled = false; btn.innerHTML = btnTxt; } };
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=checkPassword&password=${encodeURIComponent(pass)}`);
+                const res = await fetchTO(`${SCRIPT_URL}?action=checkPassword&password=${encodeURIComponent(pass)}`);
                 const data = await res.json();
-                document.body.style.cursor = 'default';
-                
+                done();
+
                 if (data.status === "success") {
                     teacherPassAuth = pass;
-                    await ensureExamPasses();
+                    /* (v367) không chờ lấy mật khẩu phòng thi nữa, vào màn hình quản lý ngay; mật khẩu tải ngầm */
+                    try { ensureExamPasses(); } catch (e) { }
                     document.getElementById('portal-view').style.display = 'none';
                     document.getElementById('teacher-view').style.display = 'block';
-                    switchTeacherTab('scores');
-                } else { 
-                    alert("❌ Sai mật khẩu!"); 
+                    switchTeacherTab('creator');
+                } else {
+                    alert("❌ Sai mật khẩu!");
                 }
             } catch (err) {
-                document.body.style.cursor = 'default';
-                alert("Lỗi kết nối máy chủ! Vui lòng tải lại trang (Ctrl + F5).");
+                done();
+                if (err && err.name === 'AbortError') alert("Google Sheet của cô trả lời quá chậm (hơn " + Math.round((window.__TO || 25000) / 1000) + " giây) nên web dừng chờ. Mạng của cô không có vấn đề. Cô đợi một lúc rồi bấm lại. Nếu vẫn chậm, cô báo Claude.");
+                else alert("Lỗi kết nối máy chủ! Vui lòng tải lại trang (Ctrl + F5).");
             }
         }
 
